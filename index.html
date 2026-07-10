@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>1550 Sprint — SAT Drill Deck</title>
+<meta name="description" content="Digital SAT practice drills: Reading & Writing and Math, with full explanations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F4F8;
+  --card:#FFFFFF;
+  --ink:#182742;
+  --muted:#5E6B85;
+  --line:#DCE1EA;
+  --pencil:#FFB100;
+  --pencil-soft:#FFF3D6;
+  --good:#1F9D6B;
+  --good-soft:#E3F5EC;
+  --bad:#D9414E;
+  --bad-soft:#FBE9EB;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{
+  font-family:'Archivo',system-ui,sans-serif;
+  font-variation-settings:'wdth' 92;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.5;
+  min-height:100dvh;
+}
+.mono{font-family:'IBM Plex Mono',monospace}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 96px}
+
+/* ---------- header / score strip (signature) ---------- */
+header{
+  background:var(--ink);
+  color:#fff;
+  padding:14px 16px calc(14px + 2px);
+  border-bottom:4px solid var(--pencil);
+}
+.head-inner{max-width:640px;margin:0 auto}
+.head-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.brand{font-weight:900;font-variation-settings:'wdth' 78;letter-spacing:.02em;font-size:1.15rem;text-transform:uppercase}
+.brand span{color:var(--pencil)}
+.goal{font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:#C7D0E0}
+.goal b{color:var(--pencil);font-weight:600}
+.strip{display:flex;gap:5px;margin-top:10px;align-items:center}
+.strip .bub{
+  width:100%;height:8px;border-radius:99px;
+  background:rgba(255,255,255,.16);
+  position:relative;overflow:hidden;flex:1;
+}
+.strip .bub i{position:absolute;inset:0;background:var(--pencil);border-radius:99px;transform-origin:left;display:block}
+.strip-label{font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:#C7D0E0;margin-top:6px;display:flex;justify-content:space-between}
+
+/* ---------- screens ---------- */
+.screen{display:none}
+.screen.active{display:block;animation:rise .25s ease}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen.active{animation:none}}
+
+h2.section-label{
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;
+  color:var(--muted);margin:26px 0 10px;font-weight:700;
+}
+
+/* ---------- home ---------- */
+.pick{display:grid;gap:10px}
+.pick button{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
+  padding:16px;font:inherit;color:inherit;cursor:pointer;text-align:left;width:100%;
+}
+.pick button.selected{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
+.pick .t{font-weight:800;font-size:1.02rem}
+.pick .d{color:var(--muted);font-size:.82rem;margin-top:2px}
+.pick .tick{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;position:relative}
+.pick button.selected .tick{border-color:var(--ink);background:var(--ink)}
+.pick button.selected .tick::after{content:'';position:absolute;inset:5px;border-radius:50%;background:var(--pencil)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{
+  border:1.5px solid var(--line);background:var(--card);border-radius:99px;
+  padding:8px 14px;font:inherit;font-size:.85rem;font-weight:600;color:var(--ink);cursor:pointer;
+}
+.chips button.selected{background:var(--ink);color:#fff;border-color:var(--ink)}
+.lenrow{display:flex;gap:8px}
+.lenrow button{
+  flex:1;border:1.5px solid var(--line);background:var(--card);border-radius:12px;
+  padding:12px 0;font:inherit;font-weight:700;cursor:pointer;color:var(--ink);
+}
+.lenrow button.selected{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink);background:var(--pencil-soft)}
+.stats-card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-top:8px}
+.stats-row{display:flex;justify-content:space-between;font-size:.86rem;padding:6px 0;border-bottom:1px dashed var(--line)}
+.stats-row:last-child{border:none}
+.stats-row .v{font-family:'IBM Plex Mono',monospace;font-weight:600}
+.reset-link{background:none;border:none;color:var(--muted);font:inherit;font-size:.78rem;text-decoration:underline;cursor:pointer;margin-top:10px}
+
+/* ---------- quiz ---------- */
+.quiz-top{display:flex;justify-content:space-between;align-items:center;margin:18px 0 12px;gap:10px}
+.qcount{font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--muted)}
+.tag{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:var(--pencil-soft);border:1px solid #F0D9A0;color:#7A5B00;padding:4px 10px;border-radius:99px}
+.timer{font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--muted)}
+.timer.over{color:var(--bad);font-weight:600}
+.passage{
+  background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
+  padding:16px;font-size:.95rem;margin-bottom:14px;white-space:pre-line;
+}
+.passage .src{display:block;margin-top:8px;color:var(--muted);font-size:.8rem;font-style:italic}
+.question{font-weight:700;font-size:1.05rem;margin-bottom:14px}
+.question sup{font-size:.7em}
+.choices{display:grid;gap:10px}
+.choice{
+  display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;
+  background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
+  padding:13px 14px;font:inherit;color:inherit;cursor:pointer;
+}
+.choice .bubble{
+  flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;margin-top:1px;
+}
+.choice.selected{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
+.choice.selected .bubble{background:var(--ink);color:var(--pencil)}
+.choice.correct{border-color:var(--good);background:var(--good-soft)}
+.choice.correct .bubble{background:var(--good);border-color:var(--good);color:#fff}
+.choice.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.choice.wrong .bubble{background:var(--bad);border-color:var(--bad);color:#fff}
+.choice:disabled{cursor:default}
+.expl{
+  margin-top:16px;border-radius:var(--radius);padding:14px 16px;font-size:.92rem;display:none;
+  border:1.5px solid;white-space:pre-line;
+}
+.expl.show{display:block}
+.expl.good{background:var(--good-soft);border-color:var(--good)}
+.expl.bad{background:var(--bad-soft);border-color:var(--bad)}
+.expl .verdict{font-weight:800;display:block;margin-bottom:6px;text-transform:uppercase;font-size:.75rem;letter-spacing:.08em}
+
+/* ---------- bottom action bar ---------- */
+.actionbar{
+  position:fixed;bottom:0;left:0;right:0;background:rgba(242,244,248,.92);
+  backdrop-filter:blur(8px);border-top:1px solid var(--line);
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+}
+.actionbar .inner{max-width:640px;margin:0 auto;display:flex;gap:10px}
+.btn{
+  flex:1;border:none;border-radius:12px;padding:15px 0;font:inherit;font-weight:800;
+  font-size:1rem;cursor:pointer;letter-spacing:.02em;
+}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:disabled{opacity:.35;cursor:default}
+.btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);flex:0 0 auto;padding:15px 18px}
+
+/* ---------- results ---------- */
+.result-hero{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:22px;text-align:center;margin-top:20px}
+.result-hero .big{font-family:'IBM Plex Mono',monospace;font-size:2.6rem;font-weight:600}
+.result-hero .sub{color:var(--muted);font-size:.9rem;margin-top:4px}
+.dom-row{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:.9rem}
+.dom-row .v{font-family:'IBM Plex Mono',monospace;font-weight:600}
+.dom-row.weak{border-color:var(--bad);background:var(--bad-soft)}
+footer{margin-top:40px;text-align:center;color:var(--muted);font-size:.75rem;padding-bottom:8px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div class="head-top">
+      <div class="brand">1550<span>▸</span>Sprint</div>
+      <div class="goal">1270 → <b>1550</b></div>
+    </div>
+    <div class="strip" id="goalStrip"></div>
+    <div class="strip-label"><span id="masteredLabel">0 / 0 mastered</span><span id="accLabel">— accuracy</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- HOME -->
+  <section class="screen active" id="home">
+    <h2 class="section-label">Section</h2>
+    <div class="pick" id="sectionPick"></div>
+
+    <h2 class="section-label">Focus (optional)</h2>
+    <div class="chips" id="domainChips"></div>
+
+    <h2 class="section-label">Drill length</h2>
+    <div class="lenrow" id="lenRow"></div>
+
+    <h2 class="section-label">Your record</h2>
+    <div class="stats-card" id="statsCard"></div>
+    <button class="reset-link" id="resetBtn">Reset all progress</button>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="screen" id="quiz">
+    <div class="quiz-top">
+      <span class="qcount" id="qCount">1 / 10</span>
+      <span class="tag" id="qTag"></span>
+      <span class="timer" id="qTimer">0:00</span>
+    </div>
+    <div class="passage" id="qPassage" style="display:none"></div>
+    <div class="question" id="qText"></div>
+    <div class="choices" id="qChoices"></div>
+    <div class="expl" id="qExpl"></div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen" id="results">
+    <div class="result-hero">
+      <div class="big" id="resScore">0/0</div>
+      <div class="sub" id="resSub"></div>
+    </div>
+    <h2 class="section-label">By domain</h2>
+    <div id="resDomains"></div>
+  </section>
+
+  <footer>Digital SAT format · pacing targets: ~1:11 per Reading &amp; Writing question, ~1:35 per Math question</footer>
+</div>
+
+<div class="actionbar">
+  <div class="inner" id="actions"></div>
+</div>
+
+<script>
+// ============ QUESTION BANK ============
+// section: "rw" | "math" — answer: index 0-3
+const QUESTIONS = [
+
+// ---------- READING & WRITING : Craft & Structure ----------
+{id:"rw1", section:"rw", domain:"Words in Context", passage:"The archaeologist's approach was decidedly ______: rather than deferring to established chronologies of the site, she subjected every long-held assumption to fresh scrutiny and discarded several that could not withstand it.",
+q:"Which choice completes the text with the most logical and precise word or phrase?",
+choices:["conventional","iconoclastic","superficial","collaborative"], answer:1,
+expl:"The colon introduces a definition of the blank: she refuses to defer to established views and attacks long-held assumptions. “Iconoclastic” means challenging cherished beliefs or traditions — an exact match.\n\n• “Conventional” is the opposite of what's described.\n• “Superficial” (shallow) clashes with “fresh scrutiny.”\n• “Collaborative” is unrelated to questioning assumptions."},
+
+{id:"rw2", section:"rw", domain:"Words in Context", passage:"For decades, reports of the ivory-billed woodpecker's survival remained ______: sightings were fleeting, photographs were blurry, and no physical evidence could be produced. Only when researchers captured clear, sustained footage did skeptics begin to reconsider.",
+q:"Which choice completes the text with the most logical and precise word or phrase?",
+choices:["unsubstantiated","irrefutable","exaggerated","redundant"], answer:0,
+expl:"Everything after the colon describes weak, unverifiable evidence, and the last sentence says skeptics only budged once real footage appeared. So the reports lacked support — they were “unsubstantiated.”\n\n• “Irrefutable” (impossible to deny) is the opposite.\n• “Exaggerated” implies the reports overstated something, but the issue is proof, not overstatement.\n• “Redundant” (unnecessarily repetitive) doesn't fit."},
+
+{id:"rw3", section:"rw", domain:"Words in Context", passage:"Although the two novelists were close contemporaries and even shared an editor, their prose styles ______ sharply: one favored austere, clipped sentences, while the other reveled in ornate, page-long digressions.",
+q:"Which choice completes the text with the most logical and precise word or phrase?",
+choices:["converged","diverged","persisted","deteriorated"], answer:1,
+expl:"“Although” signals a contrast with their closeness, and the colon spells it out: austere brevity versus ornate digression. Their styles moved apart — they “diverged.”\n\n• “Converged” means came together, the opposite.\n• “Persisted” and “deteriorated” describe endurance or decline, not difference."},
+
+{id:"rw4", section:"rw", domain:"Words in Context", passage:"The committee's praise for the proposal was so ______ that several board members grew suspicious, wondering whether the flood of compliments was meant to mask serious reservations.",
+q:"Which choice completes the text with the most logical and precise word or phrase?",
+choices:["tepid","candid","effusive","belated"], answer:2,
+expl:"“Flood of compliments” tells you the praise was excessive and gushing — “effusive.” The suspicion arises precisely because the praise was over the top.\n\n• “Tepid” (lukewarm) contradicts “flood of compliments.”\n• “Candid” (frank) wouldn't cause suspicion of hidden reservations.\n• “Belated” (late) says nothing about intensity."},
+
+{id:"rw5", section:"rw", domain:"Words in Context", passage:"Far from being ______, the deep ocean floor supports surprisingly dense communities of life: around hydrothermal vents, tube worms, crabs, and microbial mats thrive in total darkness.",
+q:"Which choice completes the text with the most logical and precise word or phrase?",
+choices:["barren","dynamic","inaccessible","uncharted"], answer:0,
+expl:"“Far from being ______” sets up a contrast with “dense communities of life,” so the blank must mean lifeless — “barren.”\n\n• “Dynamic” wouldn't contrast with thriving life.\n• “Inaccessible” and “uncharted” are about human reach and mapping, not about whether life exists there."},
+
+{id:"rw6", section:"rw", domain:"Text Structure & Purpose", passage:"It is often said that lightning never strikes the same place twice. The Empire State Building, however, is struck about 25 times per year, and researchers tracking storms in Oklahoma have recorded single towers absorbing repeated strikes within one afternoon. Tall, conductive structures do not merely happen to be hit again and again — they actively concentrate the electric fields that trigger strikes.",
+q:"Which choice best describes the overall structure of the text?",
+choices:["It presents a popular belief and then provides evidence that contradicts it.","It describes a scientific method and then evaluates its limitations.","It offers a hypothesis and then concedes that the evidence is inconclusive.","It compares two competing explanations and endorses neither."], answer:0,
+expl:"The text opens with a common saying (“lightning never strikes the same place twice”), then pivots with “however” to counterexamples and a mechanism explaining why the saying is false. That is: popular belief → contradicting evidence.\n\nNo method is evaluated, no evidence is called inconclusive, and only one explanation is given — so the other choices misdescribe the structure."},
+
+{id:"rw7", section:"rw", domain:"Text Structure & Purpose", passage:"In her 1982 novel, Alice Walker tells much of the story through letters written by the protagonist, Celie. Because readers encounter events only as Celie chooses to record them, they experience her growing confidence directly on the page: her early letters are hesitant and fragmentary, while her later ones are expansive and assured.",
+q:"Which choice best states the main purpose of the text?",
+choices:["To argue that novels written in letters are more realistic than other novels","To trace the historical origins of the epistolary novel","To explain how a novelist's formal technique conveys a character's development","To criticize a novelist for limiting the reader's perspective"], answer:2,
+expl:"The text identifies a technique (telling the story through Celie's letters) and explains its effect (readers watch her confidence grow through the changing style of the letters). That's choice C.\n\nIt never compares letter-novels to other novels (A), gives no history (B), and describes the limited perspective as purposeful, not as a flaw (D)."},
+
+{id:"rw8", section:"rw", domain:"Cross-Text Connections", passage:"Text 1\nUrban beekeeping has surged in popularity, and its advocates argue that rooftop hives make cities friendlier to pollinators overall, boosting the pollination of street trees and community gardens.\n\nText 2\nEntomologist Rosa Delgado notes that honeybees are managed livestock, not wildlife. Her team found that in neighborhoods dense with hobbyist hives, wild native bees — which are often more effective pollinators of local plants — declined as honeybees outcompeted them for limited nectar and pollen.",
+q:"Based on the texts, how would Delgado (Text 2) most likely respond to the advocates' argument in Text 1?",
+choices:["By agreeing that rooftop hives benefit all pollinators equally","By arguing that street trees do not require insect pollination","By objecting that adding managed honeybees may actually harm the wild pollinators cities should protect","By conceding that native bees are less effective pollinators than honeybees"], answer:2,
+expl:"Text 1 claims hives make cities friendlier to pollinators overall. Delgado's finding — that dense hives crowd out wild native bees, which are often better pollinators of local plants — directly undercuts “overall.” She would object that managed bees can harm the wild pollinators that matter most (C).\n\nA contradicts her data; B is never discussed; D reverses her actual claim about native bees' effectiveness."},
+
+// ---------- READING & WRITING : Information & Ideas ----------
+{id:"rw9", section:"rw", domain:"Central Ideas & Details", passage:"Zora Neale Hurston is best remembered as a novelist, but she trained as an anthropologist under Franz Boas and spent years collecting folklore in the American South and the Caribbean. The sermons, work songs, and folk tales she recorded did not sit apart from her fiction; they supplied its rhythms, its humor, and much of its dialogue. Her novels read as they do because her fieldwork taught her to listen.",
+q:"Which choice best states the main idea of the text?",
+choices:["Hurston abandoned anthropology because it interfered with her fiction.","Hurston's anthropological fieldwork directly shaped the style and content of her novels.","Hurston's novels are valuable mainly as records of folklore.","Hurston was more successful as an anthropologist than as a novelist."], answer:1,
+expl:"Every sentence builds one point: her fieldwork fed her fiction — its rhythms, humor, and dialogue. That's B.\n\n• A contradicts “did not sit apart.”\n• C reverses the emphasis: the text is about how folklore served the novels, not the novels serving as folklore archives.\n• D makes a comparison the text never makes."},
+
+{id:"rw10", section:"rw", domain:"Central Ideas & Details", passage:"Glass frogs of Central and South America are translucent even when awake, but while sleeping they become up to 61 percent more transparent. Researchers discovered the mechanism in 2022: the frogs withdraw nearly 90 percent of their red blood cells from circulation and pack them into their livers. With so little red pigment moving through their vessels, the sleeping frogs nearly vanish against the leaves they rest on.",
+q:"Which choice best states the main idea of the text?",
+choices:["Glass frogs are the only animals capable of transparency.","Glass frogs increase their transparency during sleep by concentrating red blood cells in their livers.","Researchers have long understood how glass frogs achieve transparency.","Glass frogs sleep on leaves in order to hunt insects more effectively."], answer:1,
+expl:"The text states the phenomenon (more transparent while sleeping) and its newly found mechanism (red blood cells stored in the liver). B captures both.\n\n• A overreaches — no “only animal” claim is made.\n• C contradicts the 2022 discovery framing.\n• D invents a hunting purpose; the text implies camouflage while resting."},
+
+{id:"rw11", section:"rw", domain:"Inferences", passage:"A Venus flytrap snaps shut only if the sensory hairs inside its trap are touched twice within about twenty seconds. Closing and reopening a trap costs the plant substantial energy, and a trap can only close a limited number of times before it dies. A raindrop or a falling twig will typically brush a hair once; a crawling insect will almost always trigger multiple hairs in quick succession. This suggests that ______",
+q:"Which choice most logically completes the text?",
+choices:["the two-touch requirement helps the plant avoid wasting energy on false alarms.","Venus flytraps are unable to distinguish insects from raindrops.","the plant's traps close more quickly in wet weather.","a single touch provides the plant with more information than repeated touches."], answer:0,
+expl:"Chain the facts: closing is costly → false triggers (rain, twigs) usually touch once → real prey touches repeatedly → so requiring two touches filters out false alarms and saves energy (A).\n\nB is contradicted — the two-touch rule IS how the plant distinguishes them. C and D have no support in the text."},
+
+{id:"rw12", section:"rw", domain:"Inferences", passage:"Medieval scribes occasionally wrote short complaints in the margins of the manuscripts they copied: “The parchment is hairy.” “Thin ink, bad parchment, and I am cold.” “Now I've written the whole thing — for Christ's sake give me a drink.” One scribe simply recorded, “As the harbor is welcome to the sailor, so is the last line to the scribe.”",
+q:"Based on the text, what can most reasonably be inferred about manuscript copying in the medieval period?",
+choices:["It was typically performed by sailors between voyages.","It was physically taxing, uncomfortable work that scribes were relieved to finish.","It was considered too sacred an activity for complaint.","It required scribes to compose original marginal poetry."], answer:1,
+expl:"Cold rooms, bad materials, longing for a drink, and comparing the final line to a sailor reaching harbor — the marginalia collectively depict tedious, uncomfortable labor and relief at its end (B).\n\nA misreads the harbor simile as literal. C is contradicted by the complaints themselves. D overgeneralizes from occasional notes to a requirement."},
+
+{id:"rw13", section:"rw", domain:"Inferences", passage:"Songbirds in cities tend to sing at higher pitches than members of the same species in rural areas. Acoustic studies show that traffic produces mostly low-frequency noise, which overlaps with — and can drown out — the lower notes of birdsong. Researchers therefore hypothesize that urban birds shift upward in pitch because ______",
+q:"Which choice most logically completes the text?",
+choices:["higher-pitched songs require less energy to produce.","higher-pitched songs are less likely to be masked by the low-frequency rumble of traffic.","city birds have smaller bodies than rural birds.","traffic noise damages the hearing of urban birds over time."], answer:1,
+expl:"The setup: traffic noise is low-frequency and drowns out low notes. The logical reason to sing higher is to escape that overlap so songs can still be heard (B).\n\nA, C, and D each introduce a mechanism (energy cost, body size, hearing damage) that the passage never mentions — a completion must follow from the given evidence."},
+
+{id:"rw14", section:"rw", domain:"Command of Evidence", passage:"A literary scholar claims that between the first (1855) and final (1892) editions of his poetry collection, Walt Whitman revised many poems to make them more direct and accessible to ordinary readers.",
+q:"Which finding, if true, would most directly support the scholar's claim?",
+choices:["The final edition contains many poems that did not appear in the first edition.","In the final edition, Whitman replaced obscure classical allusions and foreign phrases from earlier versions with plain, everyday English.","Whitman's poems grew steadily longer with each successive edition.","The first edition sold very few copies during the year it was published."], answer:1,
+expl:"The claim is about revision toward directness and accessibility. Swapping obscure allusions and foreign phrases for everyday English is exactly that kind of revision (B).\n\n• A shows addition, not revision for clarity.\n• C (longer poems) doesn't bear on accessibility.\n• D concerns sales, not the text itself."},
+
+{id:"rw15", section:"rw", domain:"Command of Evidence", passage:"A botany student tested seed germination at three temperatures. Of seeds kept at 10°C, 40 percent germinated; at 20°C, 85 percent germinated; at 30°C, 62 percent germinated. The student concluded that for this species, a moderate temperature promotes germination better than either a cooler or a warmer one, noting that ______",
+q:"Which choice most effectively uses data from the experiment to complete the statement?",
+choices:["the germination rate at 20°C (85 percent) exceeded the rates at both 10°C (40 percent) and 30°C (62 percent).","the germination rate at 30°C was higher than the rate at 10°C.","most seeds failed to germinate at 10°C.","germination rates increased as temperature increased."], answer:0,
+expl:"The conclusion compares the middle temperature to BOTH extremes, so the supporting data must show 20°C beating both 10°C and 30°C — which A does with the actual figures.\n\nB and C each mention only part of the comparison, and D is false (the rate fell from 85% to 62% between 20°C and 30°C)."},
+
+{id:"rw16", section:"rw", domain:"Command of Evidence", passage:"Some biologists hypothesize that tool use — long considered a hallmark of primates and certain birds — also occurs in cephalopods such as octopuses.",
+q:"Which finding, if true, would most directly support the hypothesis?",
+choices:["Octopuses can change color rapidly to match their surroundings.","Veined octopuses collect discarded coconut shell halves, carry them across the seafloor, and later assemble them into portable shelters.","Octopuses in aquariums can learn to open jars containing food.","Some octopus species live in complex dens among rocks."], answer:1,
+expl:"Tool use means employing an external object for a later function. Carrying coconut shells to assemble into shelters is manipulating an object, transporting it, and deploying it for future use — classic tool behavior (B).\n\nA is camouflage (a bodily ability). C shows learning and dexterity but manipulates the container of food, which researchers generally treat as problem-solving rather than tool use. D describes habitat choice, not object use."},
+
+// ---------- READING & WRITING : Standard English Conventions ----------
+{id:"rw17", section:"rw", domain:"Boundaries (Punctuation)", passage:"The Hubble Space Telescope was launched with a flawed mirror in 1990 ______ after astronauts installed corrective optics three years later, it began producing some of the sharpest images in the history of astronomy.",
+q:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+choices:["1990,",  "1990;", "1990", "1990, and,"], answer:1,
+expl:"Both halves are independent clauses (each could stand alone as a sentence). Independent clauses can be joined by a semicolon — choice B.\n\n• A comma alone creates a comma splice.\n• No punctuation at all creates a run-on.\n• “, and,” incorrectly places a comma directly after the conjunction."},
+
+{id:"rw18", section:"rw", domain:"Form, Structure & Sense", passage:"The collection of essays, along with the author's two early novels, ______ scheduled to be reissued next spring in a single annotated volume.",
+q:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+choices:["are","were","is","have been"], answer:2,
+expl:"Strip the interrupting phrase: “The collection … is scheduled.” The subject is the singular noun “collection”; “of essays” and “along with the author's two early novels” are modifiers that don't change the subject's number.\n\n“Are,” “were,” and “have been” are all plural and would wrongly agree with “essays” or “novels.” On the SAT, phrases beginning with “along with,” “as well as,” or “in addition to” never make a subject plural."},
+
+{id:"rw19", section:"rw", domain:"Boundaries (Punctuation)", passage:"Marie Maynard ______ the first Black woman in the United States to earn a PhD in chemistry, conducted pioneering research on the relationship between cholesterol and heart disease.",
+q:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+choices:["Daly,","Daly;","Daly —","Daly"], answer:0,
+expl:"“The first Black woman … in chemistry” is a nonrestrictive appositive renaming Daly. It must be set off by a MATCHING pair of punctuation marks. Since a comma follows “chemistry,” a comma must also open the appositive — choice A.\n\nA semicolon can't set off an appositive; a dash would need a partner dash (not a comma) at the other end; no punctuation would leave the appositive unmarked."},
+
+{id:"rw20", section:"rw", domain:"Form, Structure & Sense", passage:"By the time the expedition finally reached the summit, the storm that had threatened the climb for two days ______ , leaving behind clear skies and a windless morning.",
+q:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+choices:["passes","will pass","had passed","is passing"], answer:2,
+expl:"“By the time [past event]” signals that another past event was completed even earlier — that calls for the past perfect: “had passed” (C).\n\nPresent tense (“passes,” “is passing”) clashes with the past-tense “reached,” and “will pass” points to the future. Timeline: storm passed → THEN expedition reached the summit."},
+
+{id:"rw21", section:"rw", domain:"Form, Structure & Sense", passage:"Before the conductor raised her baton, the orchestra spent several minutes tuning ______ instruments to the oboe's sustained A.",
+q:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+choices:["it's","their","they're","its"], answer:3,
+expl:"On the SAT, a collective noun like “orchestra” is treated as singular, so the pronoun must be the singular possessive “its” (D).\n\n• “It's” = “it is” — a contraction, not a possessive.\n• “Their” is plural.\n• “They're” = “they are.”\nTip: if you can't substitute “it is” or “they are,” the apostrophe form is wrong."},
+
+{id:"rw22", section:"rw", domain:"Boundaries (Punctuation)", passage:"To make a basic sourdough loaf, a baker needs only three ______ flour, water, and salt — plus a living starter culture to make the dough rise.",
+q:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+choices:["ingredients;","ingredients:","ingredients,","ingredients"], answer:1,
+expl:"A colon introduces a list after a complete independent clause — and “a baker needs only three ingredients” is one. Choice B.\n\n• A semicolon must join two independent clauses; “flour, water, and salt” isn't a clause.\n• A comma before a list this way is nonstandard.\n• No punctuation runs the clause into the list."},
+
+// ---------- READING & WRITING : Expression of Ideas ----------
+{id:"rw23", section:"rw", domain:"Transitions", passage:"Early prototype solar cells, built in the 1950s, converted less than one percent of the sunlight striking them into electricity. ______ commercially available panels today routinely exceed twenty percent efficiency, and laboratory designs have surpassed thirty.",
+q:"Which choice completes the text with the most logical transition?",
+choices:["Similarly,","For example,","By contrast,","Consequently,"], answer:2,
+expl:"The first sentence: under 1% efficiency. The second: over 20–30%. The relationship is a stark difference across time — “By contrast” (C).\n\n• “Similarly” claims likeness where there is opposition.\n• “For example” would need the second sentence to illustrate the first.\n• “Consequently” wrongly implies the low early efficiency caused today's high efficiency."},
+
+{id:"rw24", section:"rw", domain:"Transitions", passage:"Bats are frequently vilified as carriers of disease, and public fear of them tends to spike after outbreaks. ______ bats deliver enormous benefits to humans: a single colony can consume tons of crop-damaging insects in a season, saving farmers billions of dollars in pesticide costs.",
+q:"Which choice completes the text with the most logical transition?",
+choices:["Therefore,","In fact,","Likewise,","Nevertheless,"], answer:3,
+expl:"Sentence 1 is negative (vilified, feared); sentence 2 is positive (enormous benefits). A concessive contrast is needed: “Nevertheless” (D) — despite the fear, bats help us.\n\n• “Therefore” implies the fear causes the benefits.\n• “In fact” intensifies a prior claim rather than reversing it.\n• “Likewise” signals similarity."},
+
+{id:"rw25", section:"rw", domain:"Rhetorical Synthesis", passage:"While researching astronaut Mae Jemison, a student took the following notes:\n• Jemison earned a degree in chemical engineering from Stanford in 1977.\n• She then earned a medical degree from Cornell in 1981.\n• She served as a Peace Corps medical officer from 1983 to 1985.\n• In 1992, she became the first Black woman to travel to space, aboard the shuttle Endeavour.",
+q:"The student wants to emphasize the sequence of achievements that preceded Jemison's spaceflight. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+choices:["Mae Jemison flew aboard the space shuttle Endeavour.","Before her historic 1992 spaceflight, Jemison had earned an engineering degree from Stanford, completed medical school at Cornell, and served in the Peace Corps.","Mae Jemison, who attended both Stanford and Cornell, was interested in many subjects.","The Peace Corps has employed many medical officers, including Mae Jemison."], answer:1,
+expl:"The goal has two parts: emphasize a SEQUENCE (multiple achievements in order) and connect it to the spaceflight. B does both — “Before her historic 1992 spaceflight” anchors the timeline, and the achievements appear in chronological order.\n\nA mentions only the flight; C drops the timeline and the flight; D shifts the focus to the Peace Corps."},
+
+{id:"rw26", section:"rw", domain:"Rhetorical Synthesis", passage:"While researching a city landmark, a student took the following notes:\n• Gas Works Park opened in Seattle in 1975.\n• It was built on the site of a former coal-gasification plant.\n• Landscape architect Richard Haag preserved much of the plant's rusted machinery.\n• The preserved structures now serve as a centerpiece of the park.",
+q:"The student wants to introduce Gas Works Park to an audience unfamiliar with it. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+choices:["Richard Haag made an unusual decision regarding the machinery.","Gas Works Park, which opened in Seattle in 1975 on the site of a former coal-gasification plant, is known for the rusted industrial machinery preserved at its center.","The centerpiece, of course, is the machinery Haag chose to preserve at the former plant.","Coal gasification was once an important industry in many American cities."], answer:1,
+expl:"An unfamiliar audience needs the basics: what it is, where, when, and what makes it distinctive. B delivers name, city, date, origin, and signature feature in one sentence.\n\nA and C assume the reader already knows the park or the plant (“the machinery,” “of course”). D is background about an industry, not an introduction to the park."},
+
+// ---------- MATH : Algebra ----------
+{id:"m1", section:"math", domain:"Algebra", q:"If 3(x − 4) = 5x + 8, what is the value of x?",
+choices:["−10","−2","2","10"], answer:0,
+expl:"Distribute: 3x − 12 = 5x + 8.\nSubtract 3x from both sides: −12 = 2x + 8.\nSubtract 8: −20 = 2x.\nDivide by 2: x = −10.\n\nCheck: 3(−10 − 4) = 3(−14) = −42, and 5(−10) + 8 = −42. ✓\nCommon trap: forgetting to distribute the 3 to the −4."},
+
+{id:"m2", section:"math", domain:"Algebra", q:"A math tutor charges clients according to the model C = 45h + 60, where C is the total cost in dollars for h hours of tutoring. What is the best interpretation of the number 45 in this context?",
+choices:["The total cost of one session","The one-time registration fee, in dollars","The cost increases by $45 for each additional hour of tutoring","The maximum number of hours a client can book"], answer:2,
+expl:"In a linear model y = mx + b, the slope m is the rate of change: how much C grows when h increases by 1. Here the slope is 45, so each extra hour adds $45 (choice C).\n\nThe 60 is the h = 0 value — the flat fee you pay before any hours (that's choice B's role, but for the wrong number). Interpretation questions almost always come down to: slope = per-unit rate, intercept = starting value."},
+
+{id:"m3", section:"math", domain:"Algebra", q:"If x + 2y = 10 and 3x − 2y = 6, what is the value of x + y?",
+choices:["4","6","7","12"], answer:2,
+expl:"The +2y and −2y are begging to be eliminated. Add the equations:\n(x + 2y) + (3x − 2y) = 10 + 6 → 4x = 16 → x = 4.\nSubstitute back: 4 + 2y = 10 → 2y = 6 → y = 3.\nSo x + y = 4 + 3 = 7.\n\nTrap alert: the question asks for x + y, not x. Choice A (4) is there to catch anyone who stops at x."},
+
+{id:"m4", section:"math", domain:"Algebra", q:"In the equation kx + 6 = 3(x + 2), k is a constant. For what value of k does the equation have infinitely many solutions?",
+choices:["0","2","3","6"], answer:2,
+expl:"Expand the right side: 3(x + 2) = 3x + 6, so the equation is kx + 6 = 3x + 6.\nInfinitely many solutions means the two sides are identical for every x — same x-coefficient and same constant. Constants already match (6 = 6), so we need k = 3.\n\nRule of thumb: identical sides → infinite solutions; same coefficients but different constants → no solution; different coefficients → exactly one solution."},
+
+{id:"m5", section:"math", domain:"Algebra", q:"A freight elevator can carry at most 480 pounds. A mover needs to load boxes weighing 24 pounds each, along with padding equipment weighing a total of 36 pounds. What is the maximum number of boxes the mover can load?",
+choices:["18","19","20","21"], answer:0,
+expl:"Let b = number of boxes: 24b + 36 ≤ 480.\nSubtract 36: 24b ≤ 444.\nDivide: b ≤ 18.5.\nBoxes are whole objects, so round DOWN: 18 boxes.\n\nTrap: rounding 18.5 up to 19 would exceed the limit (24 × 19 + 36 = 492 > 480). With “at most” capacity problems, always round down."},
+
+{id:"m6", section:"math", domain:"Algebra", q:"A line in the xy-plane passes through the points (2, 5) and (6, 13). Which of the following points also lies on the line?",
+choices:["(4, 8)","(8, 15)","(10, 21)","(12, 27)"], answer:2,
+expl:"Slope: (13 − 5)/(6 − 2) = 8/4 = 2.\nUse point-slope with (2, 5): y = 2x + 1 (since 5 = 2·2 + b gives b = 1).\nTest the choices: x = 10 → y = 2(10) + 1 = 21 ✓.\n\nQuick checks on the others: (4, 8) would need y = 9; (8, 15) would need 17; (12, 27) would need 25."},
+
+{id:"m7", section:"math", domain:"Algebra", q:"A theater sold 25 tickets for a total of $230. Adult tickets cost $12 each and child tickets cost $7 each. How many adult tickets were sold?",
+choices:["9","11","14","19"], answer:1,
+expl:"Let a = adult tickets, c = child tickets.\na + c = 25 and 12a + 7c = 230.\nFrom the first: c = 25 − a. Substitute:\n12a + 7(25 − a) = 230\n12a + 175 − 7a = 230\n5a = 55 → a = 11.\n\nCheck: 11 adults ($132) + 14 children ($98) = $230. ✓"},
+
+// ---------- MATH : Advanced Math ----------
+{id:"m8", section:"math", domain:"Advanced Math", q:"The function f is defined by f(x) = x<sup>2</sup> − 6x + 11. What is the minimum value of f?",
+choices:["2","3","11","−6"], answer:0,
+expl:"Complete the square: x² − 6x + 11 = (x − 3)² − 9 + 11 = (x − 3)² + 2.\nSince (x − 3)² ≥ 0, the minimum is 2, occurring at x = 3.\n\nShortcut: the vertex x-coordinate is −b/(2a) = 6/2 = 3, then f(3) = 9 − 18 + 11 = 2.\nTrap: choice B (3) is the x-coordinate of the vertex, not the minimum VALUE."},
+
+{id:"m9", section:"math", domain:"Advanced Math", q:"What is the positive solution to the equation x<sup>2</sup> − 5x − 24 = 0?",
+choices:["3","6","8","12"], answer:2,
+expl:"Factor: find two numbers that multiply to −24 and add to −5 → −8 and +3.\n(x − 8)(x + 3) = 0 → x = 8 or x = −3.\nThe positive solution is 8.\n\nCheck: 64 − 40 − 24 = 0. ✓\nSign tip: for x² − 5x − 24, the larger factor (8) takes the sign that makes the middle term negative."},
+
+{id:"m10", section:"math", domain:"Advanced Math", q:"A town's population is currently 2,000 and is projected to grow by 8% each year. Which equation models the population P after t years?",
+choices:["P = 2,000(0.08)<sup>t</sup>","P = 2,000(1.08)<sup>t</sup>","P = 2,000 + 1.08t","P = 2,000(1.8)<sup>t</sup>"], answer:1,
+expl:"Percent growth compounds: each year the population is multiplied by (1 + rate) = 1 + 0.08 = 1.08. After t years: P = 2,000(1.08)ᵗ.\n\n• (0.08)ᵗ would shrink the population to near zero.\n• 2,000 + 1.08t is linear — adds about a dollar's worth of people per year, not 8% growth.\n• 1.8 would be 80% growth.\nMemorize: growth → (1 + r)ᵗ, decay → (1 − r)ᵗ."},
+
+{id:"m11", section:"math", domain:"Advanced Math", q:"The function f is defined by f(x) = 2x<sup>2</sup> − 3x. What is the value of f(−2)?",
+choices:["−14","−2","2","14"], answer:3,
+expl:"Substitute carefully, with parentheses:\nf(−2) = 2(−2)² − 3(−2) = 2(4) + 6 = 8 + 6 = 14.\n\nThe classic error: treating −3(−2) as −6 instead of +6, which gives 2 (choice C). Another: computing 2(−2)² as (−4)² = 16. Always square first, then multiply by the coefficient."},
+
+{id:"m12", section:"math", domain:"Advanced Math", q:"If 9<sup>x</sup> = 27<sup>x−2</sup>, what is the value of x?",
+choices:["2","3","6","9"], answer:2,
+expl:"Rewrite both sides with base 3: 9 = 3² and 27 = 3³.\n(3²)ˣ = (3³)ˣ⁻² → 3²ˣ = 3³ˣ⁻⁶.\nEqual bases → equal exponents: 2x = 3x − 6 → x = 6.\n\nCheck: 9⁶ = 3¹² and 27⁴ = 3¹². ✓\nStrategy: whenever both sides are powers of the same small number, convert to a common base."},
+
+{id:"m13", section:"math", domain:"Advanced Math", q:"What is the solution set of the equation √(x + 6) = x?",
+choices:["{−2, 3}","{3}","{−2}","{−3, 2}"], answer:1,
+expl:"Square both sides: x + 6 = x² → x² − x − 6 = 0 → (x − 3)(x + 2) = 0 → x = 3 or x = −2.\nNow CHECK — squaring can create fake answers:\n• x = 3: √9 = 3 ✓\n• x = −2: √4 = 2, but 2 ≠ −2 ✗ (extraneous)\nSolution set: {3}.\n\nA square root is never negative, so any candidate that makes the right side negative must be discarded."},
+
+{id:"m14", section:"math", domain:"Advanced Math", q:"In the equation x<sup>2</sup> + bx + 16 = 0, b is a positive constant. If the equation has exactly one real solution, what is the value of b?",
+choices:["4","8","16","32"], answer:1,
+expl:"Exactly one real solution → discriminant = 0:\nb² − 4ac = b² − 4(1)(16) = b² − 64 = 0 → b = ±8.\nSince b is positive, b = 8.\n\nSanity check: x² + 8x + 16 = (x + 4)² — a perfect square touching the x-axis once. Discriminant rules: positive → two solutions, zero → one, negative → none."},
+
+{id:"m15", section:"math", domain:"Advanced Math", q:"The graph of y = (x − 4)(x + 2) is a parabola in the xy-plane. What is the x-coordinate of the parabola's vertex?",
+choices:["−2","1","2","4"], answer:1,
+expl:"The factored form hands you the x-intercepts: x = 4 and x = −2. A parabola is symmetric, so the vertex sits exactly midway between its intercepts:\nx = (4 + (−2))/2 = 2/2 = 1.\n\nTraps: −2 and 4 are the intercepts themselves; 2 is what you get if you average 4 and 2's absolute values carelessly. Midpoint = (sum)/2, signs included."},
+
+// ---------- MATH : Problem-Solving & Data Analysis ----------
+{id:"m16", section:"math", domain:"Data Analysis", q:"A jacket originally priced at $80 is marked down 25%. A coupon then takes an additional 10% off the reduced price. What is the final price of the jacket?",
+choices:["$52.00","$54.00","$56.00","$58.50"], answer:1,
+expl:"Successive discounts multiply — they don't add.\nAfter 25% off: 80 × 0.75 = 60.\nAfter another 10% off THAT price: 60 × 0.90 = $54.\n\nTrap: adding the discounts (35% off = $52, choice A). The second discount applies to the smaller amount, so the combined discount is only 32.5%."},
+
+{id:"m17", section:"math", domain:"Data Analysis", q:"On a map, 3 centimeters represents 20 kilometers. Two towns are 7.5 centimeters apart on the map. What is the actual distance between the towns?",
+choices:["45 km","50 km","55 km","60 km"], answer:1,
+expl:"Set up the proportion: 3 cm / 20 km = 7.5 cm / d.\nCross-multiply: 3d = 150 → d = 50 km.\n\nAlternative: 3 cm = 20 km means 1 cm = 20/3 km, and 7.5 × 20/3 = 50. Or notice 7.5 = 2.5 × 3, so the distance is 2.5 × 20 = 50."},
+
+{id:"m18", section:"math", domain:"Data Analysis", q:"After five tests, a student's average score is 84. What score does the student need on the sixth test to raise the average to 86?",
+choices:["88","92","94","96"], answer:3,
+expl:"Work with totals, not averages.\nCurrent total: 5 × 84 = 420.\nNeeded total for a 86 average over 6 tests: 6 × 86 = 516.\nRequired score: 516 − 420 = 96.\n\nIntuition check: to pull five 84s up by 2 points each (10 points total), the new score must be 10 above the target average: 86 + 10 = 96. ✓"},
+
+{id:"m19", section:"math", domain:"Data Analysis", q:"In a survey of 200 students, 120 were juniors and 80 were seniors. Of the seniors, 45 said they prefer online classes. If a senior is selected at random from the survey, what is the probability that the senior prefers online classes?",
+choices:["9/40","9/16","45/200","4/9"], answer:1,
+expl:"“If a senior is selected” restricts the pool to the 80 seniors — the 200 total and the 120 juniors are irrelevant.\nP = 45/80 = 9/16.\n\nTrap: 45/200 = 9/40 (choices A and C) uses the whole survey as the denominator. Conditional probability questions live and die on reading WHICH group you're selecting from."},
+
+{id:"m20", section:"math", domain:"Data Analysis", q:"A data set consists of the values 3, 4, 4, 5, 5, 6, and 30. Which statement about the data set is true?",
+choices:["The mean is less than the median.","The mean is equal to the median.","The mean is greater than the median.","The median is greater than the mode."], answer:2,
+expl:"Median (middle of 7 sorted values) = 5.\nMean = (3+4+4+5+5+6+30)/7 = 57/7 ≈ 8.1.\nThe outlier 30 drags the mean upward, so mean > median (C).\n\nGeneral rule worth memorizing: a high outlier pulls the mean above the median; a low outlier pulls it below. The median resists outliers. (D is false: the modes are 4 and 5, and the median 5 isn't greater than both.)"},
+
+{id:"m21", section:"math", domain:"Data Analysis", q:"A car is traveling at a constant speed of 54 miles per hour. What is the car's speed in feet per second? (1 mile = 5,280 feet)",
+choices:["66.0","72.5","79.2","81.0"], answer:2,
+expl:"Convert units with multiplication chains:\n54 mi/hr × 5,280 ft/mi × (1 hr / 3,600 s)\n= 54 × 5,280 / 3,600\n= 285,120 / 3,600 = 79.2 ft/s.\n\nShortcut worth knowing: mph × 22/15 = ft/s. Here 54 × 22/15 = 79.2. Keep the units visible so you know whether to multiply or divide."},
+
+// ---------- MATH : Geometry & Trigonometry ----------
+{id:"m22", section:"math", domain:"Geometry & Trig", q:"The equation x<sup>2</sup> + y<sup>2</sup> − 6x + 4y − 12 = 0 defines a circle in the xy-plane. What is the radius of the circle?",
+choices:["5","12","13","25"], answer:0,
+expl:"Complete the square for x and y:\n(x² − 6x + 9) + (y² + 4y + 4) = 12 + 9 + 4\n(x − 3)² + (y + 2)² = 25.\nStandard form gives r² = 25, so r = 5.\n\nTrap: 25 is r², not r (choice D). The half-then-square move: half of −6 is −3 (square: 9); half of 4 is 2 (square: 4) — and whatever you add on the left must be added on the right."},
+
+{id:"m23", section:"math", domain:"Geometry & Trig", q:"In a right triangle, the two legs have lengths 9 and 12. What is the sine of the angle opposite the leg of length 9?",
+choices:["3/4","3/5","4/5","5/3"], answer:1,
+expl:"Hypotenuse first: √(9² + 12²) = √(81 + 144) = √225 = 15. (This is a 3-4-5 triangle scaled by 3.)\nsin = opposite/hypotenuse = 9/15 = 3/5.\n\n• 3/4 is the tangent (9/12).\n• 4/5 is the sine of the OTHER acute angle (12/15).\n• 5/3 is greater than 1 — impossible for a sine.\nSOH-CAH-TOA, and always find the hypotenuse before computing sine or cosine."},
+
+{id:"m24", section:"math", domain:"Geometry & Trig", q:"Triangle A has sides of lengths 6, 8, and 10. Triangle B is similar to triangle A, and the shortest side of triangle B has length 15. What is the perimeter of triangle B?",
+choices:["36","48","60","75"], answer:2,
+expl:"Similar triangles scale every length by the same factor. Shortest sides correspond: 15/6 = 2.5.\nPerimeter of A: 6 + 8 + 10 = 24.\nPerimeter of B: 24 × 2.5 = 60.\n\nShortcut: perimeters scale by the SAME factor as sides (areas scale by the factor squared — a favorite SAT twist, so keep the two rules straight)."},
+
+{id:"m25", section:"math", domain:"Geometry & Trig", q:"A right circular cylinder has a radius of 3 and a height of 8. What is the volume of the cylinder?",
+choices:["24π","48π","72π","144π"], answer:2,
+expl:"V = πr²h = π(3²)(8) = π(9)(8) = 72π.\n\nTrap: using the radius without squaring gives 24π (choice A); doubling the radius into a diameter by mistake gives 144π. The formula sheet at the front of the SAT Math section includes V = πr²h — use it, but square carefully."},
+
+{id:"m26", section:"math", domain:"Geometry & Trig", q:"Two parallel lines are cut by a transversal. Two same-side interior angles have measures of x° and (3x + 20)°. What is the value of x?",
+choices:["30","40","45","54"], answer:1,
+expl:"Same-side (co-interior) interior angles between parallel lines are supplementary — they sum to 180°:\nx + 3x + 20 = 180 → 4x = 160 → x = 40.\n\nTrap: setting them EQUAL (as you would for alternate interior or corresponding angles) gives x = −10, which signals the wrong relationship. Angle pairs: alternate interior = equal; corresponding = equal; same-side interior = supplementary."},
+
+
+// ===== EXPANSION: READING & WRITING =====
+
+// ---- Words in Context ----
+{id:"rw27",section:"rw",domain:"Words in Context",passage:"The senator was known for her ______ speeches: she could hold a restless chamber in rapt attention for an hour, her arguments building with a force that even her opponents grudgingly admired.",
+q:"Which choice completes the text with the most logical and precise word or phrase?",
+choices:["tedious","compelling","impromptu","evasive"],answer:1,
+expl:"She holds attention and builds force even opponents admire — the speeches are persuasive and engaging, i.e. \"compelling.\"\n\n• \"Tedious\" (boring) contradicts \"rapt attention.\"\n• \"Impromptu\" (unrehearsed) isn't supported.\n• \"Evasive\" clashes with arguments that build force."},
+
+{id:"rw28",section:"rw",domain:"Words in Context",passage:"Unlike his predecessor, whose management style was famously ______, the new director welcomed dissent, actively soliciting objections before finalizing any decision.",
+q:"Which choice completes the text with the most logical and precise word or phrase?",
+choices:["autocratic","generous","cautious","transparent"],answer:0,
+expl:"\"Unlike\" sets up a contrast with a director who welcomes dissent, so the predecessor did the opposite — ruled without input. \"Autocratic\" means domineering, allowing no dissent.\n\n• \"Generous,\" \"cautious,\" and \"transparent\" don't contrast with welcoming dissent."},
+
+{id:"rw29",section:"rw",domain:"Words in Context",passage:"The novel's plot is so ______ that readers must keep careful track of a dozen intersecting storylines, each unfolding across a different decade.",
+q:"Which choice completes the text with the most logical and precise word or phrase?",
+choices:["predictable","intricate","concise","derivative"],answer:1,
+expl:"A dozen intersecting storylines across decades that readers must track carefully describes something complex and elaborate — \"intricate.\"\n\n• \"Predictable\" and \"concise\" contradict the complexity.\n• \"Derivative\" (unoriginal) isn't about structure."},
+
+{id:"rw30",section:"rw",domain:"Words in Context",passage:"Rather than settling on a single medium, the artist remained deliberately ______, moving fluidly among sculpture, printmaking, video, and performance over the course of her career.",
+q:"Which choice completes the text with the most logical and precise word or phrase?",
+choices:["versatile","stubborn","reclusive","meticulous"],answer:0,
+expl:"Moving fluidly among many media describes adaptability across forms — \"versatile.\"\n\n• \"Stubborn\" contradicts the fluid movement.\n• \"Reclusive\" (withdrawn) and \"meticulous\" (precise) don't describe range of media."},
+
+{id:"rw31",section:"rw",domain:"Words in Context",passage:"The evidence for the drug's effectiveness was merely ______: a handful of patients reported feeling better, but no controlled study had yet tested the claim.",
+q:"Which choice completes the text with the most logical and precise word or phrase?",
+choices:["conclusive","anecdotal","fabricated","overwhelming"],answer:1,
+expl:"A handful of self-reports with no controlled study is informal, story-based evidence — \"anecdotal.\"\n\n• \"Conclusive\" and \"overwhelming\" overstate weak evidence.\n• \"Fabricated\" (made up) is stronger than the text supports — the reports are just unverified, not false."},
+
+{id:"rw32",section:"rw",domain:"Words in Context",passage:"The critic praised the memoir's ______ tone, noting that the author confronted her own failures with the same honesty she applied to everyone else's.",
+q:"Which choice completes the text with the most logical and precise word or phrase?",
+choices:["defensive","candid","nostalgic","sarcastic"],answer:1,
+expl:"Confronting one's own failures with honesty is being frank and open — \"candid.\"\n\n• \"Defensive\" is the opposite of confronting one's failures.\n• \"Nostalgic\" and \"sarcastic\" don't capture honesty."},
+
+{id:"rw33",section:"rw",domain:"Words in Context",passage:"Although early reviewers dismissed the composer's work as ______, later generations recognized in it a bold originality that simply had no precedent in its own time.",
+q:"Which choice completes the text with the most logical and precise word or phrase?",
+choices:["visionary","incoherent","conventional","melodic"],answer:1,
+expl:"\"Although\" contrasts the early dismissal with later recognition of bold originality. Early reviewers, failing to see the logic of unprecedented work, called it disordered — \"incoherent.\"\n\n• \"Visionary\" matches the later view, not the dismissal.\n• \"Conventional\" contradicts \"no precedent.\"\n• \"Melodic\" isn't a dismissal."},
+
+{id:"rw34",section:"rw",domain:"Words in Context",passage:"The city council's plan was criticized as ______: it addressed the symptoms of traffic congestion — adding a lane here, a signal there — without confronting the sprawling development that caused it.",
+q:"Which choice completes the text with the most logical and precise word or phrase?",
+choices:["comprehensive","superficial","radical","impartial"],answer:1,
+expl:"Addressing symptoms without the root cause is a shallow fix — \"superficial.\"\n\n• \"Comprehensive\" is the opposite.\n• \"Radical\" would confront the root cause.\n• \"Impartial\" (unbiased) is unrelated."},
+
+{id:"rw35",section:"rw",domain:"Words in Context",passage:"Water is often called the ______ solvent because it dissolves a wider range of substances than any other common liquid.",
+q:"Which choice completes the text with the most logical and precise word or phrase?",
+choices:["universal","volatile","synthetic","reluctant"],answer:0,
+expl:"Dissolving a wider range of substances than any other liquid earns water the label \"universal\" solvent — the standard term.\n\n• \"Volatile\" (evaporating readily) and \"synthetic\" (artificial) are false of water.\n• \"Reluctant\" contradicts dissolving so much."},
+
+{id:"rw36",section:"rw",domain:"Words in Context",passage:"Far from being a ______ figure, the queen wielded real authority: she commanded armies, levied taxes, and overruled her ministers whenever she saw fit.",
+q:"Which choice completes the text with the most logical and precise word or phrase?",
+choices:["formidable","ceremonial","controversial","benevolent"],answer:1,
+expl:"\"Far from being ______\" contrasts with \"wielded real authority,\" so the blank means holding only nominal, symbolic power — \"ceremonial.\"\n\n• \"Formidable\" matches real authority, not the contrast.\n• \"Controversial\" and \"benevolent\" don't concern whether power is real."},
+
+// ---- Text Structure & Purpose ----
+{id:"rw37",section:"rw",domain:"Text Structure & Purpose",passage:"The following text is from Kate Chopin's 1899 novel The Awakening.\n\nA certain light was beginning to dawn dimly within her — the light which, showing the way, forbids it. At that early period it served but to bewilder her. It moved her to dreams, to thoughtfulness, to the shadowy anguish which had overcome her the midnight when she had abandoned herself to tears.",
+q:"Which choice best states the function of the underlined phrase \"which, showing the way, forbids it\" in the text as a whole?",
+choices:["It suggests that the character has already achieved complete self-understanding.","It captures a paradox central to the character's awakening: new awareness reveals possibilities it also denies her.","It indicates that the character is indifferent to her circumstances.","It introduces a minor character who guides the protagonist."],answer:1,
+expl:"The phrase is a paradox — the light both \"shows the way\" and \"forbids it.\" This mirrors the passage's larger theme: her dawning awareness opens up possibilities that her situation won't permit, which is why it brings \"anguish\" (B).\n\n• A contradicts \"dawn dimly\" and \"bewilder.\"\n• C contradicts her emotional turmoil.\n• D misreads \"light\" as a person."},
+
+{id:"rw38",section:"rw",domain:"Text Structure & Purpose",passage:"Most people assume that adding salt to water makes it boil faster. In reality, dissolved salt raises water's boiling point slightly, meaning salted water must actually reach a higher temperature before it boils. The amounts used in cooking, however, are so small that the effect is negligible — a fraction of a degree.",
+q:"Which choice best describes the overall structure of the text?",
+choices:["It corrects a misconception, then notes that the correction has little practical significance.","It presents two scientific theories and argues for one.","It describes a cooking technique and lists its benefits.","It traces the history of a common kitchen practice."],answer:0,
+expl:"Structure: common assumption → \"In reality\" correction (salt raises the boiling point) → \"however\" qualifier (the effect is negligible in practice). That's a correction followed by a note that it barely matters (A).\n\nNo competing theories (B), no technique benefits (C), and no history (D)."},
+
+{id:"rw38b",section:"rw",domain:"Text Structure & Purpose",passage:"Coral reefs occupy less than one percent of the ocean floor. Yet this sliver of habitat shelters roughly a quarter of all marine species. To lose the reefs, then, would not be to lose a small corner of ocean life — it would be to lose a substantial fraction of it.",
+q:"Which choice best states the main purpose of the text?",
+choices:["To explain how coral reefs form over time","To emphasize the disproportionate ecological importance of a small habitat","To compare coral reefs with other marine ecosystems","To describe the threats coral reefs currently face"],answer:1,
+expl:"The text contrasts a tiny area (\"less than one percent\") with an outsized role (\"a quarter of all marine species\") to stress that the reefs matter far more than their size suggests (B).\n\nIt doesn't explain formation (A), sustain a comparison with other ecosystems (C), or discuss threats (D)."},
+
+{id:"rw39",section:"rw",domain:"Text Structure & Purpose",passage:"When the philosopher first proposed that the mind could be studied experimentally, colleagues objected that thought was too private, too immaterial, to measure. He responded not with argument but with an apparatus: a device that recorded, to the millisecond, how long a person took to react to a sound. Reaction time, he insisted, was thought made visible.",
+q:"Which choice best describes the function of the last sentence in the text as a whole?",
+choices:["It concedes that the philosopher's critics were correct.","It restates the objection raised at the start of the text.","It encapsulates the philosopher's response to the objection that thought cannot be measured.","It introduces an unrelated line of research."],answer:2,
+expl:"The objection was that thought can't be measured. The last sentence — \"Reaction time was thought made visible\" — sums up his rebuttal: a measurable quantity that stands in for thought (C).\n\nA and B reverse his position. D is wrong because reaction time is his direct answer to the objection, not a new topic."},
+
+{id:"rw40",section:"rw",domain:"Text Structure & Purpose",passage:"The following text is adapted from a 19th-century essay on manners.\n\nA man may be perfectly polite and yet cold as ice; his bows precise, his words correct, his heart entirely absent. True courtesy is a different thing altogether. It is the warmth beneath the form, the genuine wish to put another at ease — and without it, all the rules of etiquette are but an elegant machinery, turning smoothly and touching no one.",
+q:"Which choice best states the main idea of the text?",
+choices:["Etiquette rules should be abolished as useless.","Genuine courtesy requires warmth, not merely correct manners.","Politeness and warmth are impossible to combine.","Formal manners are the surest sign of a good heart."],answer:1,
+expl:"The author distinguishes cold correctness (\"polite yet cold as ice\") from \"true courtesy,\" defined as \"warmth beneath the form.\" The point: real courtesy needs genuine feeling, not just correct form (B).\n\n• A overreaches — the author values form when warmth is present.\n• C is contradicted by \"warmth beneath the form.\"\n• D is the view the author rejects."},
+
+// ---- Cross-Text Connections ----
+{id:"rw41",section:"rw",domain:"Cross-Text Connections",passage:"Text 1\nHistorians long credited the printing press alone with spreading literacy in early modern Europe. Cheaper books, the argument goes, put reading within reach of ordinary people for the first time.\n\nText 2\nHistorian Anna Reid cautions that presses could print only what people could already read. In regions without schools, she notes, cheap books piled up unsold; literacy rose only where instruction spread first. The press amplified reading, in her view, but did not create it.",
+q:"Based on the texts, how would Reid (Text 2) most likely respond to the argument described in Text 1?",
+choices:["By agreeing that the press alone accounts for rising literacy","By arguing that the press mattered only alongside the spread of schooling","By claiming that books never became cheaper after the press","By denying that literacy rose at all in early modern Europe"],answer:1,
+expl:"Text 1 credits the press alone. Reid adds a condition: reading rose \"only where instruction spread first,\" so the press amplified but didn't create literacy. She'd say the press mattered only together with schooling (B).\n\nA restates the view she qualifies; C and D contradict her own account (she accepts cheaper books and rising literacy)."},
+
+{id:"rw42",section:"rw",domain:"Cross-Text Connections",passage:"Text 1\nA popular productivity philosophy holds that multitasking wastes time: every switch between tasks carries a hidden cost, as the brain must reorient itself, so focusing on one task at a time is most efficient.\n\nText 2\nCognitive scientist Devan Rao agrees that switching is costly, but adds a wrinkle: for certain creative problems, brief detours to an unrelated task let ideas incubate, and people return with solutions they could not force through sustained focus.",
+q:"Based on the texts, Rao (Text 2) would most likely characterize the philosophy in Text 1 as",
+choices:["entirely mistaken about the costs of task switching","correct in general but overlooking a benefit of switching for creative work","applicable only to physical rather than mental tasks","a view he fully shares without reservation"],answer:1,
+expl:"Rao \"agrees that switching is costly\" (accepting Text 1's core claim) \"but adds a wrinkle\" — switching can help creative incubation. So he sees Text 1 as right in general yet missing an exception (B).\n\nA overstates his disagreement; C invents a distinction he doesn't make; D ignores his added qualification."},
+
+{id:"rw43",section:"rw",domain:"Cross-Text Connections",passage:"Text 1\nMany educators argue that handwriting instruction is obsolete. Since students will type nearly everything, class time is better spent on keyboarding and digital skills.\n\nText 2\nPsychologist Lena Ostrowski reports that students who take notes by hand recall concepts better than those who type them. Writing by hand is slower, forcing students to summarize rather than transcribe verbatim — and that act of summarizing, her studies suggest, is where the learning happens.",
+q:"Which choice best describes the relationship between the two texts?",
+choices:["Text 2 provides evidence that complicates the recommendation in Text 1.","Text 2 offers additional reasons to support the recommendation in Text 1.","Text 2 restates the argument of Text 1 in different words.","Text 2 questions whether the trend described in Text 1 is real."],answer:0,
+expl:"Text 1 recommends dropping handwriting. Text 2 presents findings that handwriting aids learning — a reason to reconsider that recommendation. It complicates rather than supports Text 1 (A).\n\nB and C say Text 2 agrees, which it doesn't. D is wrong — Text 2 disputes the recommendation, not the existence of the trend."},
+
+{id:"rw44",section:"rw",domain:"Cross-Text Connections",passage:"Text 1\nWhen a species vanishes from an ecosystem, conservationists often propose reintroducing it to restore the original balance. Bring back the missing piece, and the system should heal.\n\nText 2\nEcologist Priya Venkat warns that ecosystems do not pause while a species is gone. Other organisms expand into the vacancy, and the food web reorganizes around the absence. Reintroducing the lost species, she argues, drops it into a community that has already moved on.",
+q:"Based on the texts, Venkat (Text 2) would most likely argue that the approach in Text 1 underestimates",
+choices:["the cost of capturing and relocating animals","how quickly a species can go extinct","the degree to which an ecosystem changes after a species is lost","the number of species most ecosystems contain"],answer:2,
+expl:"Venkat's key point is that ecosystems \"do not pause\" — they reorganize around the absence, so the returning species enters a changed community. Text 1's \"restore the original balance\" assumes little has changed, underestimating that transformation (C).\n\nA (cost), B (extinction speed), and D (species count) are not her focus."},
+
+// ---- Central Ideas & Details ----
+{id:"rw45",section:"rw",domain:"Central Ideas & Details",passage:"The axolotl, a salamander native to lakes near Mexico City, has an extraordinary talent: it can regrow not just lost limbs but portions of its heart, spine, and even brain, and it does so without forming scar tissue. Because scarring is what blocks regeneration in mammals, researchers study the axolotl in hopes of one day coaxing human tissue to heal the same way.",
+q:"Which choice best states the main idea of the text?",
+choices:["The axolotl is the only salamander that can regrow limbs.","The axolotl's scar-free regeneration makes it valuable to researchers studying human healing.","The axolotl is endangered in its native lakes.","Mammals regenerate tissue more effectively than amphibians do."],answer:1,
+expl:"The passage pairs the axolotl's scar-free regeneration with why scientists care: scarring blocks regeneration in mammals, so the axolotl points toward human healing (B).\n\n• A (\"only salamander\") isn't claimed.\n• C (endangerment) isn't mentioned.\n• D reverses the text — mammals regenerate worse, not better."},
+
+{id:"rw46",section:"rw",domain:"Central Ideas & Details",passage:"For years, the standard advice was to let infants avoid peanuts to prevent allergies. A landmark 2015 trial reversed this: among high-risk infants, those regularly fed peanut-containing foods developed peanut allergy far less often than those who avoided peanuts. Early, controlled exposure, it turned out, trained the immune system to tolerate peanuts rather than react to them.",
+q:"Which choice best states the main idea of the text?",
+choices:["Peanut allergies cannot be prevented by any means.","A 2015 trial showed that early peanut exposure, not avoidance, reduces allergy risk in high-risk infants.","All infants should avoid peanuts until at least age five.","Peanut allergies have become less common over time."],answer:1,
+expl:"The text reports a reversal: the old avoidance advice was overturned by a trial showing early exposure lowers allergy risk (B).\n\n• A is contradicted — the trial found a preventive approach.\n• C restates the discredited old advice.\n• D isn't claimed; the text is about a trial, not a population trend."},
+
+{id:"rw47",section:"rw",domain:"Central Ideas & Details",passage:"The Antikythera mechanism, recovered from an ancient shipwreck, is a corroded lump of bronze gears roughly the size of a shoebox. Decades of imaging have revealed it to be an astronomical calculator: by turning a crank, an ancient user could predict the positions of the sun and moon, the timing of eclipses, and even the dates of athletic games. No device of comparable complexity is known for over a thousand years afterward.",
+q:"Which choice best states the main idea of the text?",
+choices:["The Antikythera mechanism was used to steer ancient ships.","The Antikythera mechanism is a surprisingly sophisticated ancient device for predicting astronomical events.","The Antikythera mechanism was recently built as a replica.","Ancient athletic games were scheduled by astronomers."],answer:1,
+expl:"The passage describes a small corroded object revealed to be a complex astronomical calculator with no equal for over a millennium — its surprising sophistication is the point (B).\n\n• A misreads its function (it's a calculator, not a navigation tool).\n• C contradicts \"ancient shipwreck.\"\n• D takes one detail (game dates) as the main idea."},
+
+{id:"rw48",section:"rw",domain:"Central Ideas & Details",passage:"In the 1930s, dust storms stripped the topsoil from millions of acres of American farmland. The crisis was not purely natural: farmers had plowed under the deep-rooted native grasses that once anchored the soil, replacing them with shallow-rooted crops that could not hold the earth when drought came. The land, laid bare, simply blew away.",
+q:"According to the text, what contributed to the severity of the 1930s dust storms?",
+choices:["An unusually wet decade that loosened the soil","The removal of native grasses whose roots had held the soil in place","A sudden increase in the acreage of native grassland","The introduction of deep-rooted crops across the plains"],answer:1,
+expl:"The text says farmers \"plowed under the deep-rooted native grasses that once anchored the soil,\" and without those roots the bare land blew away (B).\n\n• A contradicts \"drought.\"\n• C reverses the facts — grassland was removed, not increased.\n• D reverses the crops' description — they were shallow-rooted."},
+
+{id:"rw49",section:"rw",domain:"Central Ideas & Details",passage:"Bioluminescence — the production of light by living organisms — has evolved independently dozens of times across the tree of life, in bacteria, fungi, insects, and fish. That it arose so many separate times suggests the ability confers a real advantage, whether luring prey, startling predators, or signaling a mate in the dark.",
+q:"Based on the text, what does the repeated independent evolution of bioluminescence suggest?",
+choices:["That bioluminescence is a recent evolutionary development","That the ability provides organisms with a meaningful survival or reproductive benefit","That only marine organisms can produce light","That bioluminescence serves no clear purpose"],answer:1,
+expl:"The text draws an inference explicitly: arising \"so many separate times suggests the ability confers a real advantage\" (B), then lists advantages.\n\n• A (\"recent\") isn't supported.\n• C is contradicted by insects and fungi.\n• D contradicts the listed benefits."},
+
+// ---- Inferences ----
+{id:"rw50",section:"rw",domain:"Inferences",passage:"Emperor penguins huddle together in tight groups to survive the Antarctic winter. Within a huddle, individuals constantly shuffle from the cold outer edge toward the warm center and back again. Over time, no single penguin stays exposed on the windward edge for long. This arrangement implies that ______",
+q:"Which choice most logically completes the text?",
+choices:["the warmth of the huddle is shared fairly evenly among its members.","penguins at the center are always the same individuals.","huddling provides no thermal benefit to the group.","only the strongest penguins are allowed into the huddle."],answer:0,
+expl:"If penguins constantly rotate so none stays on the cold edge for long, warmth ends up distributed across the group rather than hoarded (A).\n\nB is contradicted by the constant shuffling. C contradicts the huddle's purpose. D invents a hierarchy the text doesn't describe."},
+
+{id:"rw51",section:"rw",domain:"Inferences",passage:"A study of restaurant menus found that dishes described with vivid, sensory language — \"velvety,\" \"slow-roasted,\" \"garden-fresh\" — sold significantly better than identical dishes given plain names, even though the food itself was unchanged. This suggests that ______",
+q:"Which choice most logically completes the text?",
+choices:["diners' choices can be influenced by how a dish is described, not only by the dish itself.","vivid menu descriptions raise the cost of preparing food.","most diners cannot taste the difference between dishes.","plain menu names are more honest than vivid ones."],answer:0,
+expl:"Identical food sold better under vivid descriptions, so the wording alone shifted choices — description, not just the dish, influences diners (A).\n\nB (cost) isn't discussed. C overreaches — the study is about ordering, not tasting. D introduces honesty, which the text doesn't address."},
+
+{id:"rw52",section:"rw",domain:"Inferences",passage:"Tree rings grow wider in years with favorable weather and narrower in harsh ones. Because a tree adds one ring per year, and because trees in the same region experience the same climate, scientists can match the distinctive patterns of wide and narrow rings across overlapping samples — even from long-dead wood in old buildings. This overlapping allows researchers to ______",
+q:"Which choice most logically completes the text?",
+choices:["build a continuous record of past climate stretching back further than any single tree's lifespan.","determine the exact species of every tree in a forest.","predict the weather for the coming year with certainty.","measure the height a tree will eventually reach."],answer:0,
+expl:"Matching ring patterns across overlapping samples — including old wood — lets scientists chain records together beyond one tree's life, extending the climate record backward (A).\n\nB (species), C (future prediction), and D (height) aren't supported by ring-matching."},
+
+{id:"rw53",section:"rw",domain:"Inferences",passage:"In a classic experiment, infants were shown two screens: one displaying a few dots, another displaying many. When a sequence of drumbeats played, infants looked longer at the screen whose number of dots matched the number of beats. Since infants cannot yet count or speak, this result suggests that ______",
+q:"Which choice most logically completes the text?",
+choices:["a rough sense of number is present before children learn to count.","infants prefer visual images to sounds.","the ability to count is entirely learned in school.","infants cannot distinguish loud sounds from quiet ones."],answer:0,
+expl:"Preverbal infants reliably matched the count of beats to the count of dots, implying some number sense exists before counting is taught (A).\n\nB misreads the matching as a mere preference. C is contradicted by evidence of pre-counting number sense. D concerns volume, which the experiment doesn't test."},
+
+{id:"rw54",section:"rw",domain:"Inferences",passage:"Certain desert plants open the pores in their leaves only at night, taking in carbon dioxide in darkness and storing it chemically until daylight, when they use it for photosynthesis. Opening pores during the cool night rather than the scorching day means the plants ______",
+q:"Which choice most logically completes the text?",
+choices:["lose far less water than plants that open their pores during the heat of the day.","cannot perform photosynthesis at all.","require more sunlight than other plants.","grow faster than plants in wetter climates."],answer:0,
+expl:"Open pores lose water through evaporation, and evaporation is far greater in daytime heat than in the cool night. Opening pores at night therefore conserves water (A).\n\nB is contradicted — they photosynthesize by day using stored CO₂. C and D aren't supported."},
+
+{id:"rw55",section:"rw",domain:"Inferences",passage:"A museum found that when it removed the labels naming each painting's monetary value, visitors lingered longer in front of the art and reported richer emotional responses in exit surveys. Curators concluded that ______",
+q:"Which choice most logically completes the text?",
+choices:["knowing a work's price may distract viewers from engaging with the art itself.","expensive paintings are of higher artistic quality.","visitors dislike reading any labels in museums.","the paintings' values had been calculated incorrectly."],answer:0,
+expl:"Removing price labels led to longer viewing and richer responses, implying the price information had been getting in the way of engagement (A).\n\nB (price = quality) isn't tested. C overgeneralizes to all labels — only value labels were removed. D questions the prices' accuracy, which is irrelevant to the finding."},
+
+{id:"rw56",section:"rw",domain:"Inferences",passage:"Historians once assumed that ancient Roman concrete was inferior to modern concrete because it looked crude. Yet Roman harbor structures have survived two thousand years of pounding seawater, while modern concrete piers often crumble within decades. Analysis has since revealed that seawater triggers rare chemical reactions in the Roman mixture that make it stronger over time. This evidence suggests that ______",
+q:"Which choice most logically completes the text?",
+choices:["appearance is an unreliable guide to a material's durability.","modern concrete will eventually match Roman concrete's lifespan.","Roman builders understood chemistry better than modern engineers.","seawater weakens all forms of concrete equally."],answer:0,
+expl:"Roman concrete looked crude yet vastly outlasted modern concrete, so judging durability by looks was misleading (A).\n\nB isn't supported — modern piers crumble in decades. C overreaches: the Romans achieved a result, but the text doesn't claim they understood the chemistry. D is contradicted — seawater strengthens the Roman mix."},
+
+// ---- Command of Evidence (textual + quantitative) ----
+{id:"rw57",section:"rw",domain:"Command of Evidence",passage:"A researcher hypothesizes that a plant species native to shaded forests will photosynthesize less efficiently in full sunlight than in partial shade, because its leaves are adapted to low light.",
+q:"Which finding, if true, would most directly support the researcher's hypothesis?",
+choices:["The plant grows taller when placed in full sunlight.","When exposed to full sunlight, the plant's leaves produced less sugar per hour than they did in partial shade.","The plant is found in forests across several continents.","The plant's flowers are larger than those of related species."],answer:1,
+expl:"The hypothesis is about photosynthetic efficiency — sugar production. Lower sugar output per hour in full sun than in shade directly tests and supports it (B).\n\nA (height) and D (flower size) don't measure photosynthesis. C (range) is irrelevant to efficiency under light conditions."},
+
+{id:"rw58",section:"rw",domain:"Command of Evidence",passage:"A student claims that a local lake's water quality improved after a new filtration system was installed in 2019. To support the claim, the student wants to cite data on the concentration of pollutants in the lake.",
+q:"Which finding would most directly support the student's claim?",
+choices:["The lake attracted more visitors after 2019.","Average pollutant concentrations in the lake were lower in the years after 2019 than in the years before.","The filtration system was expensive to install.","Nearby lakes without filtration systems also had clean water."],answer:1,
+expl:"The claim is that water quality improved after 2019. A drop in pollutant concentrations after 2019 compared with before directly supports it (B).\n\nA (visitors) is indirect. C (cost) is irrelevant to quality. D concerns other lakes and could even undercut the claim by suggesting the system wasn't the cause."},
+
+{id:"rw59",section:"rw",domain:"Command of Evidence",passage:"An archaeologist argues that a settlement traded with distant coastal peoples, despite being located far inland. To support this argument, the archaeologist points to artifacts found at the site.",
+q:"Which finding, if true, would most directly support the archaeologist's argument?",
+choices:["The settlement contained the remains of large storage buildings.","Excavations uncovered marine seashells that occur only along a coast hundreds of miles away.","The site's pottery was made from local clay.","The settlement was surrounded by fertile farmland."],answer:1,
+expl:"Trade with distant coastal peoples would leave coastal goods far inland. Seashells that occur only on a distant coast, found at the inland site, are direct evidence of such long-distance exchange (B).\n\nA (storage) and D (farmland) suggest local activity. C (local clay) points to local production, not distant trade."},
+
+{id:"rw60",section:"rw",domain:"Command of Evidence",passage:"A team studying sleep and memory had participants learn a list of words, then either sleep for eight hours or stay awake for eight hours before being tested. The researchers predicted that sleep helps consolidate newly learned information into lasting memory.",
+q:"Which result would most directly support the researchers' prediction?",
+choices:["Participants who slept recalled more of the word list than those who stayed awake.","Participants who slept reported feeling more rested.","Both groups took the same amount of time to learn the list.","Participants who stayed awake found the test more difficult to schedule."],answer:0,
+expl:"The prediction is that sleep consolidates memory, so it predicts better recall after sleep. Higher recall in the sleep group than the awake group directly supports it (A).\n\nB (feeling rested) doesn't measure memory. C concerns learning time, not retention. D is logistical and irrelevant."},
+
+{id:"rw61",section:"rw",domain:"Command of Evidence",passage:"A city planner asserts that expanding a bike-lane network encourages more residents to commute by bicycle. A survey recorded the share of residents who commute by bike in five neighborhoods, along with the miles of bike lanes in each. The planner wants to complete the following: \"The data support the assertion, since neighborhoods with more miles of bike lanes tended to ______\"",
+q:"Which choice most effectively uses the described data to support the planner's assertion?",
+choices:["have a larger share of residents commuting by bicycle.","contain a greater number of residents overall.","be located closer to the city center.","have wider roads than other neighborhoods."],answer:0,
+expl:"The assertion links more bike lanes to more bike commuting, and the survey measured exactly those two variables. To support it, more lane-mileage should coincide with a larger share of bike commuters (A).\n\nB (population), C (location), and D (road width) aren't the variables recorded and don't test the claim."},
+
+{id:"rw62",section:"rw",domain:"Command of Evidence",passage:"A biologist studying two groups of finches recorded the following: finches on Island A, where seeds are small and soft, had an average beak depth of 8.5 mm, while finches on Island B, where seeds are large and hard, had an average beak depth of 11.2 mm. The biologist concluded that beak depth in these finches is related to the type of seed available, noting that ______",
+q:"Which choice most effectively uses data from the study to complete the statement?",
+choices:["the finches on Island B, which eat large, hard seeds, had deeper beaks on average than the finches on Island A, which eat small, soft seeds.","the finches on both islands had beaks of similar depth.","Island A had more finches than Island B.","beak depth varied more within Island A than within Island B."],answer:0,
+expl:"The conclusion links beak depth to seed type, so the support must pair each island's seed type with its beak depth: Island B (large, hard seeds) had deeper beaks (11.2 mm) than Island A (small, soft seeds, 8.5 mm) (A).\n\nB is false given the different averages. C (population) and D (within-island variation) don't connect seed type to beak depth."},
+
+// ---- Boundaries (Punctuation) ----
+{id:"rw63",section:"rw",domain:"Boundaries (Punctuation)",passage:"The Great Barrier Reef stretches more than 1,400 miles along the Australian ______ it is the largest living structure on Earth and can be seen from space.",
+q:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+choices:["coast,","coast","coast;","coast, so,"],answer:2,
+expl:"Both parts are independent clauses. A semicolon correctly joins two related independent clauses (C).\n\n• A comma alone is a comma splice.\n• No punctuation is a run-on.\n• \"coast, so,\" wrongly puts a comma after the conjunction."},
+
+{id:"rw64",section:"rw",domain:"Boundaries (Punctuation)",passage:"Jane Goodall's most famous discovery — that chimpanzees make and use ______ overturned the long-held belief that toolmaking was uniquely human.",
+q:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+choices:["tools —","tools,","tools;","tools"],answer:0,
+expl:"The information between the dashes (\"that chimpanzees make and use tools\") is a nonrestrictive insertion. A dash opens it, so a matching dash must close it (A).\n\nA comma, semicolon, or nothing can't pair with the opening dash to enclose the insertion."},
+
+{id:"rw65",section:"rw",domain:"Boundaries (Punctuation)",passage:"After hiking for six hours in the rain, the exhausted ______ finally reached the shelter, dropped their packs, and collapsed onto the wooden bunks.",
+q:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+choices:["campers,","campers","campers;","campers:"],answer:1,
+expl:"The subject \"campers\" should not be separated from its verb \"reached\" by any punctuation. No mark belongs there (B).\n\nA comma, semicolon, or colon would each wrongly split the subject from its verb."},
+
+{id:"rw66",section:"rw",domain:"Boundaries (Punctuation)",passage:"The recipe calls for several ______ fresh basil, ripe tomatoes, good olive oil, and a block of Parmesan to grate at the table.",
+q:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+choices:["ingredients,","ingredients","ingredients:","ingredients;"],answer:2,
+expl:"\"The recipe calls for several ingredients\" is a complete independent clause, and a list follows — a colon is correct (C).\n\n• A comma before a list this way is nonstandard.\n• No punctuation runs the list into the clause.\n• A semicolon must join two independent clauses, but the list isn't one."},
+
+{id:"rw67",section:"rw",domain:"Boundaries (Punctuation)",passage:"The documentary follows three ______ a marine biologist in Fiji, a glaciologist in Iceland, and a botanist in the Amazon, each racing to record a changing world.",
+q:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+choices:["scientists:","scientists,","scientists","scientists —"],answer:0,
+expl:"\"The documentary follows three scientists\" is an independent clause, followed by a list identifying them — a colon fits (A).\n\n• A comma is nonstandard before a list like this.\n• No punctuation creates a run-on.\n• A dash could introduce the list, but the list ends with a comma before \"each,\" so a dash would need a matching dash; the colon is the clean, correct choice here."},
+
+{id:"rw68",section:"rw",domain:"Boundaries (Punctuation)",passage:"Although the bridge was completed in ______ engineers continued to reinforce its cables for another two years.",
+q:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+choices:["1937","1937,","1937;","1937:"],answer:1,
+expl:"\"Although the bridge was completed in 1937\" is an introductory dependent clause; a comma separates it from the main clause (B).\n\n• No punctuation runs the clauses together.\n• A semicolon joins two independent clauses, but the first is dependent.\n• A colon doesn't fit between a dependent clause and its main clause."},
+
+{id:"rw69",section:"rw",domain:"Boundaries (Punctuation)",passage:"The ancient library at ______ once held hundreds of thousands of scrolls, drew scholars from across the Mediterranean world.",
+q:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+choices:["Alexandria which","Alexandria, which","Alexandria; which","Alexandria: which"],answer:1,
+expl:"\"which once held hundreds of thousands of scrolls\" is a nonrestrictive clause describing the library; it needs a comma before \"which\" (and the comma after \"scrolls\" already closes it) (B).\n\nNo punctuation leaves the clause unmarked; a semicolon or colon can't introduce a nonrestrictive \"which\" clause."},
+
+// ---- Form, Structure & Sense ----
+{id:"rw70",section:"rw",domain:"Form, Structure & Sense",passage:"Neither the museum's paintings nor its famous marble sculpture ______ damaged during the earthquake, a fact the curators attributed to the building's new reinforcements.",
+q:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+choices:["were","have been","was","are"],answer:2,
+expl:"With \"neither…nor,\" the verb agrees with the nearer subject. The nearer subject is \"sculpture\" (singular), so the verb is singular: \"was\" (C).\n\n\"Were,\" \"have been,\" and \"are\" are plural. Also the past-tense context (\"during the earthquake\") rules out present-tense \"are.\""},
+
+{id:"rw71",section:"rw",domain:"Form, Structure & Sense",passage:"The scientist explained that each of the samples ______ tested twice to ensure the results were reliable.",
+q:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+choices:["were","have been","was","are being"],answer:2,
+expl:"\"Each\" is singular, so the verb is singular — and the past-tense narration (\"explained,\" \"were reliable\") calls for \"was\" (C).\n\n\"Were,\" \"have been,\" and \"are being\" don't match the singular \"each\" and the past-tense frame. The phrase \"of the samples\" doesn't change the singular subject \"each.\""},
+
+{id:"rw72",section:"rw",domain:"Form, Structure & Sense",passage:"Having trained for months, ______ when the marathon was postponed just days before the race.",
+q:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+choices:["the disappointment felt by the runners was intense","the runners were intensely disappointed","it was a great disappointment to the runners","there was intense disappointment among the runners"],answer:1,
+expl:"The opening modifier \"Having trained for months\" must describe the subject that follows. The ones who trained are the runners, so \"the runners\" must be the subject (B).\n\nA, C, and D each make \"disappointment,\" \"it,\" or \"there\" the subject — none of which trained — creating a dangling modifier."},
+
+{id:"rw73",section:"rw",domain:"Form, Structure & Sense",passage:"The committee reviewed the proposals carefully, and after weeks of deliberation ______ a decision that surprised nearly everyone.",
+q:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+choices:["reaching","reaches","it reached","reached"],answer:3,
+expl:"The subject \"committee\" already governs \"reviewed\" and needs a second past-tense verb parallel to it: \"reviewed…and…reached\" (D).\n\n• \"Reaching\" isn't a finite verb.\n• \"Reaches\" is present tense, breaking agreement with \"reviewed.\"\n• \"It reached\" adds a redundant subject, creating a comma-splice-like structure after \"and.\""},
+
+{id:"rw74",section:"rw",domain:"Form, Structure & Sense",passage:"The novelist spent a decade on the book, and by the time it was published, she ______ four different endings before choosing the final one.",
+q:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+choices:["writes","had written","will write","is writing"],answer:1,
+expl:"\"By the time it was published\" marks a past reference point; writing the endings happened even earlier, so the past perfect \"had written\" is correct (B).\n\nPresent (\"writes,\" \"is writing\") and future (\"will write\") clash with the past-tense frame. Timeline: wrote the endings → THEN the book was published."},
+
+{id:"rw75",section:"rw",domain:"Form, Structure & Sense",passage:"The results of the survey ______ that most residents favored the proposed park, though a vocal minority opposed it.",
+q:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+choices:["suggests","was suggesting","suggest","has suggested"],answer:2,
+expl:"The subject is the plural \"results,\" so the verb must be plural: \"suggest\" (C). The phrase \"of the survey\" doesn't change the plural subject.\n\n\"Suggests,\" \"was suggesting,\" and \"has suggested\" are all singular and would wrongly agree with \"survey\" instead of \"results.\""},
+
+{id:"rw76",section:"rw",domain:"Form, Structure & Sense",passage:"To reduce glare on the telescope's mirror, ______ during the day and observed only after nightfall.",
+q:"Which choice completes the text so that it conforms to the conventions of Standard English?",
+choices:["the dome was kept closed by the astronomers","the astronomers kept the dome closed","closing the dome was the astronomers' practice","it was the astronomers who kept the dome closed"],answer:1,
+expl:"The infinitive phrase \"To reduce glare\" needs a subject that can perform that purpose — the ones acting are the astronomers (B).\n\nA makes \"the dome\" the subject; C makes \"closing\" the subject; both leave the astronomers out of the main position, creating a dangling modifier. D is grammatical but wordy and awkward; B is the clear, correct construction."},
+
+// ---- Transitions (light — his strength) ----
+{id:"rw77",section:"rw",domain:"Transitions",passage:"The new alloy is remarkably light, which makes it attractive for aircraft design. ______ it is far more expensive to produce than the aluminum it would replace, limiting its use to specialized components.",
+q:"Which choice completes the text with the most logical transition?",
+choices:["Moreover,","However,","Therefore,","For instance,"],answer:1,
+expl:"The first sentence is an advantage (light, attractive); the second is a drawback (expensive, limited use). A contrast transition is needed: \"However\" (B).\n\n• \"Moreover\" adds a similar point.\n• \"Therefore\" implies cause.\n• \"For instance\" introduces an example."},
+
+// ---- Rhetorical Synthesis (light — his strength) ----
+{id:"rw78",section:"rw",domain:"Rhetorical Synthesis",passage:"While researching an invention, a student took the following notes:\n• The first practical refrigerator for homes was sold in 1913.\n• Early models were expensive and unreliable.\n• By the 1930s, improvements made refrigerators affordable and common.\n• Widespread refrigeration changed how families shopped for and stored food.",
+q:"The student wants to emphasize how refrigerators changed over time. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+choices:["Refrigerators changed how families stored food.","Though the first home refrigerators, sold in 1913, were expensive and unreliable, improvements had made them affordable and common by the 1930s.","The first practical home refrigerator was sold in 1913.","Refrigeration is an important part of modern life."],answer:1,
+expl:"The goal is to show change over time. B contrasts the 1913 models (expensive, unreliable) with the 1930s (affordable, common), tracing the transformation (B).\n\nA and C each state a single fact with no change. D is a general claim with no timeline."},
+
+// ===== EXPANSION: MATH =====
+
+// ---- Algebra ----
+{id:"m27",section:"math",domain:"Algebra",q:"If 2(x + 5) − 3 = 4x − 1, what is the value of x?",
+choices:["2","4","6","8"],answer:1,
+expl:"Expand: 2x + 10 − 3 = 4x − 1 → 2x + 7 = 4x − 1.\nSubtract 2x: 7 = 2x − 1. Add 1: 8 = 2x. So x = 4.\n\nCheck: 2(4+5) − 3 = 15, and 4(4) − 1 = 15. ✓"},
+
+{id:"m28",section:"math",domain:"Algebra",q:"A phone plan charges a flat $20 per month plus $0.10 per gigabyte of data used. Which equation gives the monthly cost C, in dollars, for using g gigabytes?",
+choices:["C = 0.10g","C = 20g + 0.10","C = 20 + 0.10g","C = 20.10g"],answer:2,
+expl:"A flat fee is a constant; a per-unit charge multiplies the quantity. Flat $20 plus $0.10 per gigabyte: C = 20 + 0.10g (C).\n\n• Omitting the flat fee gives A.\n• The other forms misplace the flat fee as a coefficient of g."},
+
+{id:"m29",section:"math",domain:"Algebra",q:"The line y = mx + 4 passes through the point (3, 19). What is the value of m?",
+choices:["3","5","7","15"],answer:1,
+expl:"Substitute the point: 19 = m(3) + 4 → 15 = 3m → m = 5.\n\nCheck: y = 5(3) + 4 = 19. ✓\nTrap: 15 (choice D) is 3m before dividing by 3."},
+
+{id:"m30",section:"math",domain:"Algebra",q:"If 4x − 7y = 15 and 4x − 7y = 2x + 3, what is the value of x?",
+choices:["6","9","12","15"],answer:0,
+expl:"Since both equal 4x − 7y, set the right sides equal to 15: 2x + 3 = 15 → 2x = 12 → x = 6.\n\nThe first equation tells you 4x − 7y = 15; the second says that same expression equals 2x + 3, so 2x + 3 = 15."},
+
+{id:"m31",section:"math",domain:"Algebra",q:"A gym membership costs $25 to join plus a monthly fee. After 6 months, a member has paid $145 in total. What is the monthly fee?",
+choices:["$18","$20","$24","$29"],answer:1,
+expl:"Total = 25 + 6f = 145 → 6f = 120 → f = 20.\n\nCheck: 25 + 6(20) = 25 + 120 = 145. ✓\nTrap: dividing 145 by 6 ignores the $25 join fee."},
+
+{id:"m32",section:"math",domain:"Algebra",q:"Which of the following is a solution to the inequality 3x − 5 > 2x + 1?",
+choices:["x = 4","x = 5","x = 6","x = 7"],answer:3,
+expl:"Solve: 3x − 5 > 2x + 1 → x > 6.\nOnly x = 7 satisfies x > 6 (D).\n\nNote x = 6 does NOT work — the inequality is strict (>), so 6 is excluded."},
+
+{id:"m33",section:"math",domain:"Algebra",q:"A line passes through (−1, 2) and has a slope of 3. What is the y-intercept of the line?",
+choices:["5","3","1","−1"],answer:0,
+expl:"Use y = mx + b with the point and slope: 2 = 3(−1) + b → 2 = −3 + b → b = 5 (A).\n\nCheck: y = 3x + 5 passes through (−1, 2): 3(−1)+5 = 2. ✓"},
+
+{id:"m34",section:"math",domain:"Algebra",q:"If 5(2x − 3) = 3(x + 4) + 1, what is the value of x?",
+choices:["2","4","7/2","28/7"],answer:1,
+expl:"Expand: 10x − 15 = 3x + 12 + 1 → 10x − 15 = 3x + 13.\nSubtract 3x: 7x − 15 = 13. Add 15: 7x = 28. So x = 4 (B).\n\nCheck: 5(8−3)=25; 3(4+4)+1 = 25. ✓ (Note choice D, 28/7, also equals 4 but is written unsimplified as a distractor.)"},
+
+{id:"m35",section:"math",domain:"Algebra",q:"A recipe requires flour and sugar in a ratio of 5 to 2 by weight. If a baker uses 15 cups of flour, how many cups of sugar are needed?",
+choices:["4","6","7.5","37.5"],answer:1,
+expl:"Set up the proportion: 5/2 = 15/s → 5s = 30 → s = 6 (B).\n\nOr: 15 cups of flour is 3 times the ratio's 5, so sugar is 3 × 2 = 6 cups."},
+
+{id:"m36",section:"math",domain:"Algebra",q:"The equation of a line is 2x + 3y = 12. What is the slope of this line?",
+choices:["2","−2/3","3/2","−3/2"],answer:1,
+expl:"Solve for y: 3y = −2x + 12 → y = (−2/3)x + 4. The slope is −2/3 (B).\n\nTrap: reading the slope as 2 (the x-coefficient in standard form) ignores that you must isolate y first. In Ax + By = C, slope = −A/B = −2/3."},
+
+{id:"m37",section:"math",domain:"Algebra",q:"A car rental costs $40 per day plus $0.25 per mile. If a customer is charged $130 for a one-day rental, how many miles did the customer drive?",
+choices:["120","240","360","480"],answer:2,
+expl:"Cost: 40 + 0.25m = 130 → 0.25m = 90 → m = 360 (C).\n\nCheck: 40 + 0.25(360) = 40 + 90 = 130. ✓\nDividing 90 by 0.25 is the same as multiplying by 4."},
+
+{id:"m38",section:"math",domain:"Algebra",q:"If the system of equations y = 2x + 1 and y = 2x − 3 is graphed in the xy-plane, how many solutions does the system have?",
+choices:["Zero","One","Two","Infinitely many"],answer:0,
+expl:"Both lines have slope 2 but different y-intercepts (1 and −3), so they are parallel and never intersect — zero solutions (A).\n\nSame slope + different intercepts = parallel = no solution. Same slope + same intercept = infinitely many."},
+
+{id:"m39",section:"math",domain:"Algebra",q:"A worker earns $18 per hour for the first 40 hours in a week and $27 per hour for each hour beyond 40. If the worker earned $936 in one week, how many hours did the worker work?",
+choices:["44","46","48","50"],answer:2,
+expl:"First 40 hours: 40 × 18 = $720. Remaining pay: 936 − 720 = $216.\nOvertime hours: 216 ÷ 27 = 8.\nTotal: 40 + 8 = 48 hours.\n\nCheck: 40(18) + 8(27) = 720 + 216 = 936. ✓"},
+
+{id:"m40",section:"math",domain:"Algebra",q:"For what value of c does the equation 6x + c = 2(3x + 5) have no solution?",
+choices:["Any value other than 10","10","5","0"],answer:0,
+expl:"Expand the right side: 2(3x + 5) = 6x + 10, so the equation is 6x + c = 6x + 10.\nSubtract 6x: c = 10. If c = 10, every x works (infinitely many); if c is anything else, the statement is false for all x — no solution (A).\n\nSo it has no solution for any c ≠ 10."},
+
+// ---- Advanced Math (heaviest — his weakest area) ----
+{id:"m41",section:"math",domain:"Advanced Math",q:"If f(x) = x² + 4x, what is the value of f(3) − f(1)?",
+choices:["10","14","16","21"],answer:2,
+expl:"f(3) = 9 + 12 = 21. f(1) = 1 + 4 = 5.\nf(3) − f(1) = 21 − 5 = 16 (C).\n\nCompute each value fully before subtracting; don't subtract the inputs first."},
+
+{id:"m42",section:"math",domain:"Advanced Math",q:"The expression x² − 9x + 20 is equivalent to which of the following?",
+choices:["(x − 4)(x − 5)","(x + 4)(x + 5)","(x − 2)(x − 10)","(x − 4)(x + 5)"],answer:0,
+expl:"Find two numbers multiplying to +20 and adding to −9: that's −4 and −5.\nSo x² − 9x + 20 = (x − 4)(x − 5) (A).\n\nCheck: (x−4)(x−5) = x² − 9x + 20. ✓ Both signs negative because the product is positive and the sum is negative."},
+
+{id:"m43",section:"math",domain:"Advanced Math",q:"What are the solutions to x² + 2x − 15 = 0?",
+choices:["x = 3 and x = 5","x = −3 and x = 5","x = 3 and x = −5","x = −3 and x = −5"],answer:2,
+expl:"Factor: two numbers multiplying to −15 and adding to +2 → +5 and −3.\n(x + 5)(x − 3) = 0 → x = −5 or x = 3 (C).\n\nCheck x = 3: 9 + 6 − 15 = 0 ✓. Check x = −5: 25 − 10 − 15 = 0 ✓."},
+
+{id:"m44",section:"math",domain:"Advanced Math",q:"If x² = 6x − 9, what is the value of x?",
+choices:["3","−3","3 or −3","9"],answer:0,
+expl:"Rearrange: x² − 6x + 9 = 0 → (x − 3)² = 0 → x = 3 (a double root) (A).\n\nThis is a perfect square, so there's exactly one solution, x = 3. Check: 3² = 9 and 6(3) − 9 = 9. ✓"},
+
+{id:"m45",section:"math",domain:"Advanced Math",q:"The function g is defined by g(x) = 3(x − 2)² + 5. What is the minimum value of g(x)?",
+choices:["2","3","5","−2"],answer:2,
+expl:"In vertex form a(x − h)² + k with a > 0, the minimum is k, at x = h. Here k = 5 (C).\n\nSince 3(x − 2)² ≥ 0, the smallest g gets is when that term is 0 (at x = 2), leaving 5. Trap: 2 (choice A) is the x-value of the vertex, not the minimum."},
+
+{id:"m46",section:"math",domain:"Advanced Math",q:"Which of the following is equivalent to (2x + 3)(x − 4)?",
+choices:["2x² − 5x − 12","2x² + 5x − 12","2x² − 11x − 12","2x² − 5x + 12"],answer:0,
+expl:"FOIL: 2x·x = 2x²; 2x·(−4) = −8x; 3·x = 3x; 3·(−4) = −12.\nCombine: 2x² − 8x + 3x − 12 = 2x² − 5x − 12 (A).\n\nMiddle term: −8x + 3x = −5x. Sign errors on the −4 term are the usual trap."},
+
+{id:"m47",section:"math",domain:"Advanced Math",q:"If (x − 3) is a factor of x² − x − 6, what is the other factor?",
+choices:["x − 2","x + 2","x − 3","x + 3"],answer:1,
+expl:"Factor x² − x − 6: two numbers multiplying to −6 and adding to −1 → −3 and +2.\nSo x² − x − 6 = (x − 3)(x + 2). The other factor is (x + 2) (B).\n\nCheck: (x−3)(x+2) = x² − x − 6. ✓"},
+
+{id:"m48",section:"math",domain:"Advanced Math",q:"If 2^x = 32, what is the value of 2^(x+1)?",
+choices:["33","48","64","96"],answer:2,
+expl:"2^x = 32 = 2⁵, so x = 5. Then 2^(x+1) = 2^6 = 64 (C).\n\nShortcut: 2^(x+1) = 2^x · 2 = 32 · 2 = 64. Adding 1 to the exponent doubles the value; it doesn't add 1."},
+
+{id:"m49",section:"math",domain:"Advanced Math",q:"The quadratic function f(x) = x² − 8x + 12 crosses the x-axis at two points. What is the distance between these two points?",
+choices:["2","4","6","8"],answer:1,
+expl:"Find the roots: x² − 8x + 12 = (x − 2)(x − 6) = 0 → x = 2 and x = 6.\nDistance between them on the x-axis: 6 − 2 = 4 (B).\n\nThe intercepts are the x-values; the distance is their difference."},
+
+{id:"m50",section:"math",domain:"Advanced Math",q:"If x^(1/2) = 5, what is the value of x?",
+choices:["10","25","2.5","125"],answer:1,
+expl:"x^(1/2) means √x, so √x = 5. Squaring both sides: x = 25 (B).\n\nA one-half exponent is a square root; undo it by squaring."},
+
+{id:"m51",section:"math",domain:"Advanced Math",q:"The expression (x² − 16)/(x − 4) is equivalent to which of the following for x ≠ 4?",
+choices:["x − 4","x + 4","x² − 4","x + 16"],answer:1,
+expl:"Factor the numerator as a difference of squares: x² − 16 = (x − 4)(x + 4).\nCancel (x − 4): the expression equals x + 4 (B).\n\nDifference of squares: a² − b² = (a − b)(a + b). Here b = 4."},
+
+{id:"m52",section:"math",domain:"Advanced Math",q:"A ball is thrown upward, and its height in feet after t seconds is h(t) = −16t² + 32t + 48. What is the height of the ball at t = 0?",
+choices:["0","16","32","48"],answer:3,
+expl:"At t = 0, h(0) = −16(0) + 32(0) + 48 = 48 (D).\n\nThe constant term of a height function is the starting height (here, the ball is thrown from 48 feet up)."},
+
+{id:"m53",section:"math",domain:"Advanced Math",q:"For the ball in the previous type of problem, h(t) = −16t² + 32t + 48. At what time t does the ball reach its maximum height?",
+choices:["t = 1","t = 2","t = 3","t = 4"],answer:0,
+expl:"The vertex of a parabola at² + bt + c occurs at t = −b/(2a).\nHere a = −16, b = 32: t = −32/(2·−16) = −32/−32 = 1 second (A).\n\nThe maximum of a downward parabola is at its vertex; use t = −b/(2a)."},
+
+{id:"m54",section:"math",domain:"Advanced Math",q:"If f(x) = 2x² and g(x) = x + 3, what is f(g(2))?",
+choices:["10","14","25","50"],answer:3,
+expl:"Work inside out. g(2) = 2 + 3 = 5. Then f(5) = 2(5²) = 2(25) = 50 (D).\n\nComposition: evaluate g first, then feed its output into f. Trap: computing f(2) first gives the wrong order."},
+
+{id:"m55",section:"math",domain:"Advanced Math",q:"Which of the following is equivalent to (x³)(x⁴)?",
+choices:["x^7","x^12","x^1","2x^7"],answer:0,
+expl:"When multiplying powers with the same base, add the exponents: x³ · x⁴ = x^(3+4) = x⁷ (A).\n\nTrap: x^12 comes from multiplying the exponents (that's the rule for a power raised to a power, not a product)."},
+
+{id:"m56",section:"math",domain:"Advanced Math",q:"The graph of y = a(x + 1)(x − 3) passes through the point (1, −8). What is the value of a?",
+choices:["1","2","−2","4"],answer:1,
+expl:"Substitute (1, −8): −8 = a(1 + 1)(1 − 3) = a(2)(−2) = −4a.\nSo −4a = −8 → a = 2 (B).\n\nCheck: y = 2(x+1)(x−3) at x = 1 gives 2(2)(−2) = −8. ✓"},
+
+{id:"m57",section:"math",domain:"Advanced Math",q:"If x² − 6x + k = 0 has x = 2 as one of its solutions, what is the value of k?",
+choices:["4","6","8","12"],answer:2,
+expl:"If x = 2 is a solution, it satisfies the equation: (2)² − 6(2) + k = 0 → 4 − 12 + k = 0 → k = 8 (C).\n\nPlug the known solution in and solve for the unknown constant."},
+
+{id:"m58",section:"math",domain:"Advanced Math",q:"Which of the following is a solution to 2x² − 3x − 5 = 0?",
+choices:["x = 5/2","x = 3/2","x = 2","x = 5"],answer:0,
+expl:"Factor: 2x² − 3x − 5 = (2x − 5)(x + 1) = 0 → x = 5/2 or x = −1.\nAmong the choices, x = 5/2 is a solution (A).\n\nCheck x = 5/2: 2(25/4) − 3(5/2) − 5 = 12.5 − 7.5 − 5 = 0. ✓"},
+
+{id:"m59",section:"math",domain:"Advanced Math",q:"The function f is defined by f(x) = (x − 1)² − 9. For which values of x does f(x) = 0?",
+choices:["x = 1 and x = 9","x = 4 and x = −2","x = 3 and x = −3","x = 2 and x = −4"],answer:1,
+expl:"Set equal to 0: (x − 1)² − 9 = 0 → (x − 1)² = 9 → x − 1 = ±3 → x = 4 or x = −2 (B).\n\nTake the square root of both sides and remember BOTH signs: x − 1 = 3 gives x = 4; x − 1 = −3 gives x = −2."},
+
+{id:"m60",section:"math",domain:"Advanced Math",q:"If 3^(2x) = 81, what is the value of x?",
+choices:["1","2","3","4"],answer:1,
+expl:"81 = 3⁴, so 3^(2x) = 3⁴ → 2x = 4 → x = 2 (B).\n\nEqual bases mean equal exponents. Check: 3^(2·2) = 3⁴ = 81. ✓"},
+
+{id:"m61",section:"math",domain:"Advanced Math",q:"A rectangle has a length that is 3 more than its width. If the area is 40, which equation could be used to find the width w?",
+choices:["w(w + 3) = 40","w(w − 3) = 40","2w + 2(w+3) = 40","w + (w + 3) = 40"],answer:0,
+expl:"Length = w + 3, width = w. Area = length × width = w(w + 3) = 40 (A).\n\nB uses the wrong sign; C is the perimeter formula; D just adds the sides. Area is a product."},
+
+{id:"m62",section:"math",domain:"Advanced Math",q:"Which expression is equivalent to (4x² + 8x) / (4x) for x ≠ 0?",
+choices:["x + 2","x + 8","4x + 2","x² + 2"],answer:0,
+expl:"Divide each term by 4x: 4x²/4x = x and 8x/4x = 2. So the result is x + 2 (A).\n\nFactor-and-cancel also works: 4x(x + 2)/(4x) = x + 2. Divide EVERY term, not just the first."},
+
+{id:"m63",section:"math",domain:"Advanced Math",q:"If f(x) = x² − 5 and f(a) = 20, what is a positive value of a?",
+choices:["5","15","√15","√25"],answer:0,
+expl:"f(a) = a² − 5 = 20 → a² = 25 → a = ±5. A positive value is 5 (A).\n\nTrap: stopping at a² = 25 and choosing √25 written as-is; 25's square root is just 5, and choice A states it correctly."},
+
+{id:"m64",section:"math",domain:"Advanced Math",q:"The parabola y = x² − 2x − 8 has its vertex at which point?",
+choices:["(1, −9)","(−1, −5)","(2, −8)","(1, −8)"],answer:0,
+expl:"Vertex x-coordinate: x = −b/(2a) = 2/2 = 1.\nThen y = 1 − 2 − 8 = −9. Vertex: (1, −9) (A).\n\nFind x with −b/(2a), then substitute back to get y."},
+
+// ---- Data Analysis / Problem Solving ----
+{id:"m65",section:"math",domain:"Data Analysis",q:"A shirt is on sale for $34, which is 15% off its original price. What was the original price?",
+choices:["$39.10","$40.00","$40.35","$49.00"],answer:1,
+expl:"The sale price is 85% of the original: 0.85p = 34 → p = 34/0.85 = 40 (B).\n\nTrap: adding 15% of $34 ($5.10) gives $39.10 — but the 15% was taken off the LARGER original, so you must divide by 0.85, not add 15% of the sale price."},
+
+{id:"m66",section:"math",domain:"Data Analysis",q:"The average of five numbers is 12. If a sixth number is added and the new average is 14, what is the sixth number?",
+choices:["16","20","24","26"],answer:2,
+expl:"Original total: 5 × 12 = 60. New total needed: 6 × 14 = 84.\nSixth number: 84 − 60 = 24 (C).\n\nWork with sums. Intuition: to lift five 12s by 2 each (10 points total) plus be 14 itself, the new value is 14 + 10 = 24."},
+
+{id:"m67",section:"math",domain:"Data Analysis",q:"In a bag of 40 marbles, the ratio of red to blue marbles is 3 to 5. How many red marbles are in the bag?",
+choices:["8","15","24","25"],answer:1,
+expl:"The ratio 3:5 has 3 + 5 = 8 parts, and 40 ÷ 8 = 5 marbles per part.\nRed = 3 parts = 3 × 5 = 15 (B).\n\nCheck: 15 red + 25 blue = 40, and 15:25 reduces to 3:5. ✓"},
+
+{id:"m68",section:"math",domain:"Data Analysis",q:"A recipe that serves 4 requires 3 cups of flour. How many cups of flour are needed to serve 10 people?",
+choices:["6","7","7.5","8"],answer:2,
+expl:"Set up a proportion: 3/4 = x/10 → 4x = 30 → x = 7.5 (C).\n\nOr: 3/4 cup per serving × 10 servings = 7.5 cups."},
+
+{id:"m69",section:"math",domain:"Data Analysis",q:"A population of bacteria doubles every 3 hours. If there are 500 bacteria now, how many will there be after 9 hours?",
+choices:["1,500","2,000","3,000","4,000"],answer:3,
+expl:"9 hours ÷ 3 hours per doubling = 3 doublings.\n500 → 1,000 → 2,000 → 4,000 (D).\n\nEach doubling multiplies by 2; three doublings multiply by 2³ = 8, and 500 × 8 = 4,000. Trap: multiplying by 3 (the number of doublings) instead of 2³."},
+
+{id:"m70",section:"math",domain:"Data Analysis",q:"A survey of 300 people found that 180 own a pet. What percent of the surveyed people own a pet?",
+choices:["40%","54%","60%","66%"],answer:2,
+expl:"180/300 = 0.6 = 60% (C).\n\nDivide the part by the whole, then multiply by 100."},
+
+{id:"m71",section:"math",domain:"Data Analysis",q:"A store's revenue was $8,000 in January and $10,000 in February. What was the percent increase in revenue?",
+choices:["20%","25%","2%","80%"],answer:1,
+expl:"Percent increase = (change / original) × 100 = (2,000 / 8,000) × 100 = 25% (B).\n\nTrap: dividing by the NEW value (10,000) gives 20%. Percent change always uses the ORIGINAL as the denominator."},
+
+{id:"m72",section:"math",domain:"Data Analysis",q:"The median of the data set 4, 7, 7, 9, 12, 15 is which value?",
+choices:["7","8","9","9.5"],answer:1,
+expl:"With six values (even count), the median is the average of the two middle numbers, the 3rd and 4th: (7 + 9)/2 = 8 (B).\n\nData is already sorted; for an even set, average the middle pair — don't just pick one."},
+
+{id:"m73",section:"math",domain:"Data Analysis",q:"If 3 pounds of coffee cost $24, what is the cost of 5 pounds at the same rate?",
+choices:["$36","$40","$42","$45"],answer:1,
+expl:"Unit price: 24/3 = $8 per pound. Then 5 × 8 = $40 (B).\n\nOr proportion: 3/24 = 5/x → 3x = 120 → x = 40."},
+
+{id:"m74",section:"math",domain:"Data Analysis",q:"A class has 12 boys and 18 girls. If one student is selected at random, what is the probability the student is a boy?",
+choices:["2/5","2/3","3/5","1/2"],answer:0,
+expl:"Total students: 12 + 18 = 30. P(boy) = 12/30 = 2/5 (A).\n\nProbability = favorable / total. Reduce 12/30 by dividing both by 6."},
+
+{id:"m75",section:"math",domain:"Data Analysis",q:"Two quantities x and y are directly proportional. When x = 6, y = 15. What is y when x = 10?",
+choices:["19","24","25","30"],answer:2,
+expl:"Direct proportion means y = kx. Find k: 15 = k(6) → k = 2.5. Then y = 2.5(10) = 25 (C).\n\nOr proportion: 6/15 = 10/y → 6y = 150 → y = 25."},
+
+{id:"m76",section:"math",domain:"Data Analysis",q:"A number increased by 20% gives 96. What is the number?",
+choices:["76","76.8","80","115.2"],answer:2,
+expl:"The number times 1.20 equals 96: 1.2n = 96 → n = 80 (C).\n\nTrap: taking 20% off 96 (choice B, 76.8) reverses the operation. To undo a 20% increase, divide by 1.2."},
+
+// ---- Geometry & Trigonometry ----
+{id:"m77",section:"math",domain:"Geometry & Trig",q:"A rectangle has a perimeter of 36 and a length of 12. What is its area?",
+choices:["36","72","144","432"],answer:1,
+expl:"Perimeter: 2(12) + 2w = 36 → 24 + 2w = 36 → w = 6.\nArea = length × width = 12 × 6 = 72 (B).\n\nFind the missing side from the perimeter first, then multiply for area."},
+
+{id:"m78",section:"math",domain:"Geometry & Trig",q:"In a right triangle, one leg is 5 and the hypotenuse is 13. What is the length of the other leg?",
+choices:["8","12","12.5","18"],answer:1,
+expl:"Pythagorean theorem: 5² + b² = 13² → 25 + b² = 169 → b² = 144 → b = 12 (B).\n\nThis is the 5-12-13 right triangle. Subtract before taking the square root."},
+
+{id:"m79",section:"math",domain:"Geometry & Trig",q:"A circle has a radius of 6. What is its area?",
+choices:["12π","36π","6π","18π"],answer:1,
+expl:"Area = πr² = π(6²) = 36π (B).\n\nTrap: 12π is the circumference (2πr). Square the radius for area."},
+
+{id:"m80",section:"math",domain:"Geometry & Trig",q:"Two angles are complementary. One measures 35°. What is the measure of the other?",
+choices:["45°","55°","65°","145°"],answer:1,
+expl:"Complementary angles sum to 90°: 90 − 35 = 55° (B).\n\nTrap: 145° comes from using 180° (supplementary). Complementary = 90°, supplementary = 180°."},
+
+{id:"m81",section:"math",domain:"Geometry & Trig",q:"A triangle has angles measuring 40° and 75°. What is the measure of the third angle?",
+choices:["55°","65°","75°","115°"],answer:1,
+expl:"The angles of a triangle sum to 180°: 180 − 40 − 75 = 65° (B).\n\nAdd the two known angles (115°) and subtract from 180°."},
+
+{id:"m82",section:"math",domain:"Geometry & Trig",q:"A cube has a volume of 27 cubic centimeters. What is the length of one edge?",
+choices:["3 cm","9 cm","6 cm","13.5 cm"],answer:0,
+expl:"Volume of a cube = s³. So s³ = 27 → s = 3 cm (A).\n\nThe cube root of 27 is 3, since 3 × 3 × 3 = 27."},
+
+{id:"m83",section:"math",domain:"Geometry & Trig",q:"In the xy-plane, what is the distance between the points (1, 2) and (4, 6)?",
+choices:["5","7","√7","25"],answer:0,
+expl:"Distance = √[(4−1)² + (6−2)²] = √[9 + 16] = √25 = 5 (A).\n\nThis is a 3-4-5 triangle. Trap: 25 (choice D) is the value before taking the square root."},
+
+{id:"m84",section:"math",domain:"Geometry & Trig",q:"A right triangle has legs of length 6 and 8. What is the sine of the smaller acute angle?",
+choices:["0.6","0.75","0.8","1.25"],answer:0,
+expl:"Hypotenuse: √(6² + 8²) = √100 = 10. The smaller acute angle is opposite the shorter leg (6).\nsin = opposite/hypotenuse = 6/10 = 0.6 (A).\n\nThe smaller angle sits across from the shorter side. 0.8 would be the sine of the LARGER angle (8/10)."},
+
+{id:"m85",section:"math",domain:"Geometry & Trig",q:"A circle in the xy-plane has equation (x − 2)² + (y + 3)² = 49. What is the radius of the circle?",
+choices:["7","49","14","√7"],answer:0,
+expl:"In standard form (x − h)² + (y − k)² = r², the right side is r². Here r² = 49 → r = 7 (A).\n\nTrap: 49 is r², not r. Take the square root."},
+
+{id:"m86",section:"math",domain:"Geometry & Trig",q:"A cylinder has a radius of 4 and a height of 10. What is its volume?",
+choices:["40π","80π","160π","400π"],answer:2,
+expl:"Volume of a cylinder = πr²h = π(4²)(10) = π(16)(10) = 160π (C).\n\nSquare the radius (16), then multiply by height (10). Trap: 40π forgets to square the radius."},
+
+{id:"m87",section:"math",domain:"Geometry & Trig",q:"Triangle A and triangle B are similar. Triangle A has an area of 20 and a base of 5. Triangle B has a corresponding base of 15. What is the area of triangle B?",
+choices:["60","100","180","300"],answer:2,
+expl:"The base scale factor is 15/5 = 3. For similar figures, area scales by the SQUARE of the linear factor: 3² = 9.\nArea of B = 20 × 9 = 180 (C).\n\nKey trap: multiplying area by 3 (giving 60) instead of 3². Lengths scale by k, areas by k²."},
+
+];
+
+// ============ APP ============
+const $ = id => document.getElementById(id);
+const LS_KEY = "sat1550_progress_v1";
+const DOMAINS = {
+  rw:   ["Words in Context","Text Structure & Purpose","Cross-Text Connections","Central Ideas & Details","Inferences","Command of Evidence","Boundaries (Punctuation)","Form, Structure & Sense","Transitions","Rhetorical Synthesis"],
+  math: ["Algebra","Advanced Math","Data Analysis","Geometry & Trig"]
+};
+const PACING = { rw: 71, math: 95 }; // seconds per question target
+
+let progress = load();
+let sel = { section: "mixed", domains: new Set(), len: 10 };
+let drill = [], idx = 0, picked = null, answered = false, correctCount = 0;
+let domTally = {}, timerInt = null, secs = 0;
+
+function load(){
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || {mastered:{}, attempts:0, correct:0}; }
+  catch(e){ return {mastered:{}, attempts:0, correct:0}; }
+}
+function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(progress)); } catch(e){} }
+
+// ---------- header strip ----------
+function renderStrip(){
+  const total = QUESTIONS.length;
+  const done = Object.keys(progress.mastered).length;
+  const strip = $("goalStrip");
+  strip.innerHTML = "";
+  const SEGS = 10, fillTotal = done/total*SEGS;
+  for(let i=0;i<SEGS;i++){
+    const b = document.createElement("div"); b.className = "bub";
+    const f = Math.max(0, Math.min(1, fillTotal - i));
+    b.innerHTML = "<i style='transform:scaleX(" + f + ")'></i>";
+    strip.appendChild(b);
+  }
+  $("masteredLabel").textContent = done + " / " + total + " mastered";
+  $("accLabel").textContent = progress.attempts
+    ? Math.round(progress.correct/progress.attempts*100) + "% accuracy"
+    : "no attempts yet";
+}
+
+// ---------- home ----------
+const SECTIONS = [
+  {key:"rw",   t:"Reading & Writing", d:"Vocab, evidence, grammar, transitions · you're at 650"},
+  {key:"math", t:"Math",              d:"Algebra, advanced math, data, geometry · you're at 620"},
+  {key:"mixed",t:"Mixed drill",       d:"Both sections shuffled together, test-day style"}
+];
+function renderHome(){
+  const sp = $("sectionPick"); sp.innerHTML = "";
+  SECTIONS.forEach(s=>{
+    const b = document.createElement("button");
+    b.className = sel.section===s.key ? "selected" : "";
+    b.innerHTML = "<span><span class='t'>"+s.t+"</span><span class='d' style='display:block'>"+s.d+"</span></span><span class='tick'></span>";
+    b.onclick = ()=>{ sel.section=s.key; sel.domains.clear(); renderHome(); };
+    sp.appendChild(b);
+  });
+  const chips = $("domainChips"); chips.innerHTML = "";
+  const list = sel.section==="mixed" ? [] : DOMAINS[sel.section];
+  if(!list.length){
+    chips.innerHTML = "<span style='color:var(--muted);font-size:.85rem'>Mixed drills pull from every domain.</span>";
+  } else {
+    list.forEach(d=>{
+      const b = document.createElement("button");
+      b.textContent = d;
+      b.className = sel.domains.has(d) ? "selected" : "";
+      b.onclick = ()=>{ sel.domains.has(d) ? sel.domains.delete(d) : sel.domains.add(d); renderHome(); };
+      chips.appendChild(b);
+    });
+  }
+  const lr = $("lenRow"); lr.innerHTML = "";
+  [{v:5,t:"5"},{v:10,t:"10"},{v:999,t:"All"}].forEach(o=>{
+    const b = document.createElement("button");
+    b.textContent = o.t;
+    b.className = sel.len===o.v ? "selected" : "";
+    b.onclick = ()=>{ sel.len=o.v; renderHome(); };
+    lr.appendChild(b);
+  });
+  // stats
+  const perDom = {};
+  QUESTIONS.forEach(q=>{
+    perDom[q.domain] = perDom[q.domain] || {total:0, done:0};
+    perDom[q.domain].total++;
+    if(progress.mastered[q.id]) perDom[q.domain].done++;
+  });
+  const weakest = Object.entries(perDom).sort((a,b)=>(a[1].done/a[1].total)-(b[1].done/b[1].total))[0];
+  $("statsCard").innerHTML =
+    "<div class='stats-row'><span>Questions attempted</span><span class='v'>"+progress.attempts+"</span></div>"+
+    "<div class='stats-row'><span>Lifetime accuracy</span><span class='v'>"+(progress.attempts?Math.round(progress.correct/progress.attempts*100)+"%":"—")+"</span></div>"+
+    "<div class='stats-row'><span>Weakest area</span><span class='v'>"+(progress.attempts?weakest[0]:"—")+"</span></div>";
+  renderActions("home");
+}
+$("resetBtn").onclick = ()=>{
+  if(confirm("Wipe all saved progress?")){ progress = {mastered:{}, attempts:0, correct:0}; save(); renderStrip(); renderHome(); }
+};
+
+// ---------- quiz ----------
+function startDrill(){
+  let pool = QUESTIONS.filter(q =>
+    (sel.section==="mixed" || q.section===sel.section) &&
+    (sel.domains.size===0 || sel.domains.has(q.domain))
+  );
+  // unmastered first, then shuffle within groups
+  const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const fresh = shuffle(pool.filter(q=>!progress.mastered[q.id]));
+  const seen  = shuffle(pool.filter(q=> progress.mastered[q.id]));
+  drill = fresh.concat(seen).slice(0, sel.len);
+  if(!drill.length){ alert("No questions match that filter."); return; }
+  idx = 0; correctCount = 0; domTally = {};
+  show("quiz"); renderQ();
+}
+function renderQ(){
+  const q = drill[idx];
+  picked = null; answered = false;
+  $("qCount").textContent = (idx+1) + " / " + drill.length;
+  $("qTag").textContent = q.domain;
+  const p = $("qPassage");
+  if(q.passage){ p.style.display="block"; p.textContent = q.passage; } else { p.style.display="none"; }
+  $("qText").innerHTML = q.q;
+  const box = $("qChoices"); box.innerHTML = "";
+  ["A","B","C","D"].forEach((L,i)=>{
+    const b = document.createElement("button");
+    b.className = "choice";
+    b.innerHTML = "<span class='bubble'>"+L+"</span><span>"+q.choices[i]+"</span>";
+    b.onclick = ()=>{ if(answered) return; picked = i;
+      [...box.children].forEach((c,ci)=>c.classList.toggle("selected", ci===i));
+      $("checkBtn").disabled = false;
+    };
+    box.appendChild(b);
+  });
+  const ex = $("qExpl"); ex.className = "expl"; ex.innerHTML = "";
+  renderActions("quiz");
+  startTimer(q.section);
+  window.scrollTo({top:0});
+}
+function startTimer(section){
+  clearInterval(timerInt); secs = 0;
+  const t = $("qTimer"), target = PACING[section];
+  const tick = ()=>{
+    const m = Math.floor(secs/60), s = String(secs%60).padStart(2,"0");
+    t.textContent = m+":"+s;
+    t.className = "timer" + (secs>target ? " over" : "");
+  };
+  tick();
+  timerInt = setInterval(()=>{ secs++; tick(); }, 1000);
+}
+function check(){
+  if(picked===null || answered) return;
+  answered = true; clearInterval(timerInt);
+  const q = drill[idx], right = picked===q.answer;
+  const box = $("qChoices");
+  [...box.children].forEach((c,i)=>{
+    c.disabled = true;
+    if(i===q.answer) c.classList.add("correct");
+    else if(i===picked) c.classList.add("wrong");
+  });
+  progress.attempts++;
+  domTally[q.domain] = domTally[q.domain] || {a:0,c:0};
+  domTally[q.domain].a++;
+  if(right){
+    progress.correct++; progress.mastered[q.id]=true; correctCount++; domTally[q.domain].c++;
+  } else {
+    delete progress.mastered[q.id]; // must re-earn it
+  }
+  save(); renderStrip();
+  const ex = $("qExpl");
+  ex.className = "expl show " + (right?"good":"bad");
+  ex.innerHTML = "<span class='verdict'>"+(right?"Correct":"Not quite — answer: "+["A","B","C","D"][q.answer])+"</span>" + q.expl.replace(/\n/g,"<br>");
+  renderActions("quiz-answered");
+  ex.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+function next(){
+  if(idx+1 < drill.length){ idx++; renderQ(); }
+  else showResults();
+}
+function showResults(){
+  clearInterval(timerInt);
+  show("results");
+  const pct = Math.round(correctCount/drill.length*100);
+  $("resScore").textContent = correctCount + "/" + drill.length;
+  $("resSub").textContent = pct + "% — " + (pct>=90 ? "1550-level work. Keep the streak." : pct>=70 ? "Solid. Rework the misses below before moving on." : "Reread every explanation below — that's where the points are.");
+  const rd = $("resDomains"); rd.innerHTML = "";
+  Object.entries(domTally).sort((a,b)=>(a[1].c/a[1].a)-(b[1].c/b[1].a)).forEach(([d,t])=>{
+    const row = document.createElement("div");
+    row.className = "dom-row" + (t.c/t.a < 0.6 ? " weak" : "");
+    row.innerHTML = "<span>"+d+"</span><span class='v'>"+t.c+"/"+t.a+"</span>";
+    rd.appendChild(row);
+  });
+  renderActions("results");
+}
+
+// ---------- shared ----------
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(id).classList.add("active");
+}
+function renderActions(mode){
+  const a = $("actions");
+  if(mode==="home"){
+    a.innerHTML = "<button class='btn btn-primary' id='startBtn'>Start drill</button>";
+    $("startBtn").onclick = startDrill;
+  } else if(mode==="quiz"){
+    a.innerHTML = "<button class='btn btn-ghost' id='quitBtn'>Quit</button><button class='btn btn-primary' id='checkBtn' disabled>Check answer</button>";
+    $("quitBtn").onclick = ()=>{ clearInterval(timerInt); show("home"); renderHome(); };
+    $("checkBtn").onclick = check;
+  } else if(mode==="quiz-answered"){
+    a.innerHTML = "<button class='btn btn-primary' id='nextBtn'>"+(idx+1<drill.length?"Next question":"See results")+"</button>";
+    $("nextBtn").onclick = next;
+  } else {
+    a.innerHTML = "<button class='btn btn-ghost' id='homeBtn'>Home</button><button class='btn btn-primary' id='againBtn'>Drill again</button>";
+    $("homeBtn").onclick = ()=>{ show("home"); renderHome(); };
+    $("againBtn").onclick = startDrill;
+  }
+}
+
+renderStrip();
+renderHome();
+</script>
+</body>
+</html>
